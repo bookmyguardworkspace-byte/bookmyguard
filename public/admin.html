@@ -4,24 +4,485 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BookMyGuard — Ops Control Room</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --navy: #0D1117;
+      --navy-2: #161B22;
+      --orange: #FF6A00;
+      --orange-dark: #CC5500;
+      --bg: #F7F8FA;
+      --card: #FFFFFF;
+      --text: #1A1A1A;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --warning: #D97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      background: var(--navy); color: #fff; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50; border-bottom: 3px solid var(--orange);
+    }
+    header h1 { font-size: 19px; font-weight: 700; }
+    header .tagline { color: var(--orange); font-size: 12px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 16px;
+    }
+    .btn {
+      background: var(--orange); color: var(--navy); border: none;
+      padding: 9px 16px; border-radius: 8px; font-weight: 700;
+      cursor: pointer; font-size: 13px; transition: opacity .15s;
+    }
+    .btn:hover { opacity: .9; }
+    .btn-secondary { background: var(--navy); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; margin-bottom: 10px; font-family: inherit;
+    }
+    label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); margin-bottom: 4px;
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    }
+    .badge-verified, .badge-completed, .badge-confirmed, .badge-paid { background: #D1FAE5; color: #065F46; }
+    .badge-matching, .badge-requested, .badge-agency_accepted,
+    .badge-guard_assigned, .badge-in_progress, .badge-pending { background: #DBEAFE; color: #1E40AF; }
+    .badge-cancelled, .badge-rejected, .badge-suspended,
+    .badge-matching_expired, .badge-guard_ack_timeout { background: #FEE2E2; color: #991B1B; }
+    .badge-sos { background: #FEE2E2; color: #7F1D1D; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .error { color: var(--danger); font-size: 13px; }
+    .success { color: var(--success); font-size: 13px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
+    }
+    .stat .num { font-size: 26px; font-weight: 800; color: var(--navy); }
+    .stat .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat.alert { border-left: 4px solid var(--danger); }
+    .stat.warn { border-left: 4px solid var(--warning); }
+    .stat.good { border-left: 4px solid var(--success); }
+    .tab-bar {
+      display: flex; gap: 4px; border-bottom: 2px solid var(--border);
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .tab {
+      padding: 10px 16px; font-size: 14px; font-weight: 600;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+      margin-bottom: -2px; background: none; border-left: none; border-right: none; border-top: none;
+    }
+    .tab.active { color: var(--navy); border-bottom-color: var(--orange); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .exception-item {
+      border-left: 4px solid var(--danger); background: #FEF2F2;
+      padding: 12px 14px; border-radius: 8px; margin-bottom: 10px;
+    }
+    .exception-item.warn { border-left-color: var(--warning); background: #FFFBEB; }
+    .exception-item.info { border-left-color: var(--navy); background: #F8FAFC; }
+    .audit-line {
+      font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .audit-line b { color: var(--text); }
+    .hidden { display: none !important; }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .filter-bar input, .filter-bar select { margin: 0; flex: 1; min-width: 140px; }
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .container { padding: 16px; }
+    }
+  </style>
 </head>
 <body>
-<header><h1>Ops Control Room</h1><button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button></header>
+
+<header>
+  <div>
+    <h1>BookMyGuard Ops Control Room</h1>
+    <div class="tagline">Exceptions · Verification · Override · Audit</div>
+  </div>
+  <div class="row">
+    <span class="muted" id="adminEmail" style="color:#9CA3AF"></span>
+    <button class="btn btn-secondary btn-sm" id="refreshBtn">Refresh</button>
+    <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
 <div class="container">
-  <div id="loginBox" class="card">
-    <h2>Admin Login</h2>
-    <input id="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Password">
-    <button class="btn btn-block" id="loginBtn">Login</button>
+
+  <!-- LOGIN -->
+  <div id="loginBox" class="card" style="max-width:420px;margin:60px auto">
+    <h2 style="margin-bottom:6px">Admin Login</h2>
+    <p class="muted" style="margin-bottom:16px">Ops control room — restricted access.</p>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="admin@bookmyguard.in">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="••••••••">
+    <button class="btn" style="width:100%" id="loginBtn">Login</button>
     <p class="error" id="err"></p>
   </div>
+
+  <!-- MAIN -->
   <div id="mainBox" class="hidden">
-    <div class="card"><h3>Exceptions Queue</h3><div id="exceptions"></div></div>
-    <div class="card"><h3>Agency Verification</h3><div id="agencies"></div></div>
-    <div class="card"><h3>Audit Log</h3><div id="audit"></div></div>
+
+    <!-- STATS -->
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat alert"><div class="num" id="statSos">0</div><div class="label">SOS (24h)</div></div>
+      <div class="stat warn"><div class="num" id="statStale">0</div><div class="label">Stale / Timed out</div></div>
+      <div class="stat warn"><div class="num" id="statPendingAgencies">0</div><div class="label">Agencies pending</div></div>
+      <div class="stat good"><div class="num" id="statActive">0</div><div class="label">Active bookings</div></div>
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="label">Total bookings</div></div>
+      <div class="stat"><div class="num" id="statRevenue">₹0</div><div class="label">BMG fees (collected)</div></div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tab-bar">
+      <button class="tab active" data-tab="exceptions">Exceptions</button>
+      <button class="tab" data-tab="bookings">Bookings</button>
+      <button class="tab" data-tab="agencies">Agency Verification</button>
+      <button class="tab" data-tab="settlements">Settlements</button>
+      <button class="tab" data-tab="audit">Audit Trail</button>
+    </div>
+
+    <!-- EXCEPTIONS -->
+    <div class="tab-content active" data-content="exceptions">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Exceptions Queue</h3>
+        <p class="muted" style="margin-bottom:14px">Humans catch what automation cannot. Act here when timers expire or SOS fires.</p>
+        <div id="exceptionsList"></div>
+      </div>
+    </div>
+
+    <!-- BOOKINGS -->
+    <div class="tab-content" data-content="bookings">
+      <div class="card">
+        <h3 style="margin-bottom:10px">All Bookings</h3>
+        <div class="filter-bar">
+          <input id="bookingSearch" placeholder="Search ref, location, email...">
+          <select id="bookingStatusFilter">
+            <option value="">All statuses</option>
+            <option value="matching">matching</option>
+            <option value="agency_accepted">agency_accepted</option>
+            <option value="guard_assigned">guard_assigned</option>
+            <option value="confirmed">confirmed</option>
+            <option value="in_progress">in_progress</option>
+            <option value="completed">completed</option>
+            <option value="cancelled">cancelled</option>
+            <option value="matching_expired">matching_expired</option>
+            <option value="guard_ack_timeout">guard_ack_timeout</option>
+          </select>
+          <button class="btn btn-sm" id="applyFilter">Filter</button>
+        </div>
+        <div id="bookingsList"></div>
+      </div>
+    </div>
+
+    <!-- AGENCIES -->
+    <div class="tab-content" data-content="agencies">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Agency Verification</h3>
+        <p class="muted" style="margin-bottom:14px">Verify PSARA licence, territory, validity, and category before approval.</p>
+        <div id="agenciesList"></div>
+      </div>
+    </div>
+
+    <!-- SETTLEMENTS -->
+    <div class="tab-content" data-content="settlements">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Settlement Ledger</h3>
+        <p class="muted" style="margin-bottom:14px">Gross, BMG fee, agency payable per booking. Record manual payments during pilot.</p>
+        <div id="settlementsList"></div>
+      </div>
+    </div>
+
+    <!-- AUDIT -->
+    <div class="tab-content" data-content="audit">
+      <div class="card">
+        <h3 style="margin-bottom:10px">Audit Trail</h3>
+        <p class="muted" style="margin-bottom:14px">Immutable log of who did what, when. Server-side, append-only.</p>
+        <div id="auditList"></div>
+      </div>
+    </div>
+
   </div>
 </div>
-<script src="/js/admin.js"></script>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let token = localStorage.getItem('bmg_admin_token');
+  const headers = () => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` });
+
+  // ---------- LOGIN ----------
+  $('loginBtn').onclick = async () => {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('email').value, password: $('password').value })
+    });
+    const data = await res.json();
+    if (!res.ok) { $('err').textContent = data.error; return; }
+    if (data.user.role !== 'admin') { $('err').textContent = 'Not an admin account'; return; }
+    token = data.token;
+    localStorage.setItem('bmg_admin_token', token);
+    $('adminEmail').textContent = data.user.email;
+    boot();
+  };
+
+  $('logoutBtn').onclick = () => {
+    localStorage.removeItem('bmg_admin_token');
+    location.reload();
+  };
+
+  $('refreshBtn').onclick = () => loadAll();
+
+  // ---------- TABS ----------
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.querySelector(`.tab-content[data-content="${t.dataset.tab}"]`).classList.add('active');
+    };
+  });
+
+  // ---------- BOOT ----------
+  function boot() {
+    if (!token) return;
+    $('loginBox').classList.add('hidden');
+    $('mainBox').classList.remove('hidden');
+    loadAll();
+    setInterval(loadAll, 30000); // auto-refresh
+  }
+
+  async function loadAll() {
+    await Promise.all([loadExceptions(), loadBookings(), loadAgencies(), loadSettlements(), loadAudit()]);
+  }
+
+  // ---------- EXCEPTIONS ----------
+  async function loadExceptions() {
+    const res = await fetch('/api/admin/exceptions', { headers: headers() });
+    if (!res.ok) return;
+    const ex = await res.json();
+    const items = [];
+
+    ex.sosEvents.forEach(s => {
+      items.push(`
+        <div class="exception-item">
+          <div class="row" style="justify-content:space-between">
+            <b>SOS ALERT — ${s.booking_ref}</b>
+            <span class="muted">${new Date(s.created_at).toLocaleString()}</span>
+          </div>
+          <p class="muted">Triggered by ${s.actor_role} (user ${s.actor_id}) at ${s.metadata?.lat || 'unknown'}, ${s.metadata?.lng || 'unknown'}</p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn btn-danger btn-sm" onclick="overrideBooking(${s.booking_id},'cancelled')">Cancel Booking</button>
+            <button class="btn btn-secondary btn-sm" onclick="overrideBooking(${s.booking_id},'in_progress')">Mark In Progress</button>
+          </div>
+        </div>
+      `);
+    });
+
+    ex.staleMatching.forEach(b => {
+      items.push(`
+        <div class="exception-item warn">
+          <div class="row" style="justify-content:space-between">
+            <b>Stale matching — ${b.booking_ref}</b>
+            <span class="muted">${new Date(b.created_at).toLocaleString()}</span>
+          </div>
+          <p class="muted">${b.service_type} · ${b.location} · no agency accepted in 10 min</p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn btn-sm" onclick="overrideBooking(${b.id},'cancelled')">Cancel + Refund</button>
+            <button class="btn btn-secondary btn-sm" onclick="overrideBooking(${b.id},'matching')">Retry Matching</button>
+          </div>
+        </div>
+      `);
+    });
+
+    ex.staleAssigned.forEach(b => {
+      items.push(`
+        <div class="exception-item warn">
+          <div class="row" style="justify-content:space-between">
+            <b>Guard ack timeout — ${b.booking_ref}</b>
+            <span class="muted">${new Date(b.updated_at).toLocaleString()}</span>
+          </div>
+          <p class="muted">${b.service_type} · ${b.location} · guard did not acknowledge in 2 min</p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn btn-sm" onclick="overrideBooking(${b.id},'matching')">Re-match Agency</button>
+            <button class="btn btn-danger btn-sm" onclick="overrideBooking(${b.id},'cancelled')">Cancel</button>
+          </div>
+        </div>
+      `);
+    });
+
+    $('exceptionsList').innerHTML = items.join('') || '<p class="muted">No exceptions right now.</p>';
+    $('statSos').textContent = ex.sosEvents.length;
+    $('statStale').textContent = ex.staleMatching.length + ex.staleAssigned.length;
+  }
+
+  window.overrideBooking = async (id, status) => {
+    const reason = prompt('Reason for override:', `Admin override to ${status}`);
+    if (!reason) return;
+    const res = await fetch(`/api/admin/bookings/${id}/override`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({ status, reason })
+    });
+    if (res.ok) loadAll(); else alert('Override failed');
+  };
+
+  // ---------- BOOKINGS ----------
+  let allBookings = [];
+  async function loadBookings() {
+    const res = await fetch('/api/bookings', { headers: headers() });
+    if (!res.ok) return;
+    allBookings = await res.json();
+    renderBookings();
+
+    $('statTotal').textContent = allBookings.length;
+    const active = allBookings.filter(b => ['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status));
+    $('statActive').textContent = active.length;
+    const collected = allBookings.filter(b => b.status === 'completed').reduce((s, b) => s + (Number(b.bmg_fee) || 0), 0);
+    $('statRevenue').textContent = '₹' + collected.toLocaleString();
+  }
+
+  function renderBookings() {
+    const q = $('bookingSearch').value.toLowerCase();
+    const sf = $('bookingStatusFilter').value;
+    const list = allBookings.filter(b =>
+      (!q || (b.booking_ref + ' ' + b.location + ' ' + (b.customer_email || '')).toLowerCase().includes(q)) &&
+      (!sf || b.status === sf)
+    );
+
+    $('bookingsList').innerHTML = list.map(b => `
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <b>${b.booking_ref}</b>
+          <span class="badge badge-${b.status}">${b.status.replace(/_/g,' ')}</span>
+        </div>
+        <p class="muted" style="margin:6px 0">${b.service_type} · ${b.location}</p>
+        <p class="muted">${new Date(b.scheduled_at).toLocaleString()} · ${b.duration_hours}h · ${b.guard_count} guard(s)</p>
+        ${b.customer_email ? `<p class="muted">Customer: ${b.customer_email}</p>` : ''}
+        ${b.agency_name ? `<p class="muted">Agency: ${b.agency_name}</p>` : ''}
+        ${b.guard_name ? `<p class="muted">Guard: ${b.guard_name}</p>` : ''}
+        ${b.price_total ? `<p style="margin-top:6px;font-weight:700">Total: ₹${b.price_total} · BMG fee: ₹${b.bmg_fee} · Agency: ₹${b.agency_payable}</p>` : ''}
+        <div class="row" style="margin-top:10px">
+          <select onchange="overrideBooking(${b.id}, this.value); this.value=''" style="max-width:180px;margin:0">
+            <option value="">Manual override →</option>
+            <option value="matching">matching</option>
+            <option value="agency_accepted">agency_accepted</option>
+            <option value="guard_assigned">guard_assigned</option>
+            <option value="confirmed">confirmed</option>
+            <option value="in_progress">in_progress</option>
+            <option value="completed">completed</option>
+            <option value="cancelled">cancelled</option>
+          </select>
+        </div>
+      </div>
+    `).join('') || '<p class="muted">No bookings match filter.</p>';
+  }
+
+  $('applyFilter').onclick = () => renderBookings();
+  $('bookingSearch').oninput = () => renderBookings();
+
+  // ---------- AGENCIES ----------
+  async function loadAgencies() {
+    const res = await fetch('/api/admin/agencies', { headers: headers() });
+    if (!res.ok) return;
+    const list = await res.json();
+    $('statPendingAgencies').textContent = list.filter(a => a.status === 'pending').length;
+
+    $('agenciesList').innerHTML = list.map(a => `
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <b>${a.name}</b>
+          <span class="badge badge-${a.status}">${a.status}</span>
+        </div>
+        <p class="muted">PSARA: ${a.psara_licence_number || '—'} · Territory: ${a.permitted_territory || '—'}</p>
+        <p class="muted">Valid until: ${a.licence_valid_until || '—'} · Email: ${a.email}</p>
+        <p class="muted">Categories: ${(a.service_categories || []).join(', ') || '—'}</p>
+        ${a.rejection_reason ? `<p class="error">Rejected: ${a.rejection_reason}</p>` : ''}
+        <div class="row" style="margin-top:10px">
+          ${a.status !== 'verified' ? `<button class="btn btn-sm" onclick="verifyAgency(${a.id},'verified')">Approve</button>` : ''}
+          ${a.status !== 'rejected' ? `<button class="btn btn-danger btn-sm" onclick="verifyAgency(${a.id},'rejected')">Reject</button>` : ''}
+          ${a.status !== 'suspended' ? `<button class="btn btn-secondary btn-sm" onclick="verifyAgency(${a.id},'suspended')">Suspend</button>` : ''}
+        </div>
+      </div>
+    `).join('') || '<p class="muted">No agencies yet.</p>';
+  }
+
+  window.verifyAgency = async (id, status) => {
+    let reason = null;
+    if (status === 'rejected' || status === 'suspended') {
+      reason = prompt(`Reason for ${status}:`);
+      if (!reason) return;
+    }
+    await fetch(`/api/admin/agencies/${id}/verify`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({ status, reason })
+    });
+    loadAll();
+  };
+
+  // ---------- SETTLEMENTS ----------
+  async function loadSettlements() {
+    // We reuse bookings to show pending settlements
+    const res = await fetch('/api/bookings', { headers: headers() });
+    if (!res.ok) return;
+    const list = await res.json();
+    const completed = list.filter(b => b.status === 'completed');
+
+    $('settlementsList').innerHTML = completed.map(b => `
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <b>${b.booking_ref}</b>
+          <span class="badge badge-paid">completed</span>
+        </div>
+        <p class="muted">${b.service_type} · ${b.location}</p>
+        <div class="row" style="margin-top:6px">
+          <div class="stat" style="flex:1"><div class="label">Gross</div><div class="num" style="font-size:18px">₹${b.price_total || 0}</div></div>
+          <div class="stat" style="flex:1"><div class="label">BMG fee</div><div class="num" style="font-size:18px">₹${b.bmg_fee || 0}</div></div>
+          <div class="stat" style="flex:1"><div class="label">Agency payable</div><div class="num" style="font-size:18px">₹${b.agency_payable || 0}</div></div>
+        </div>
+      </div>
+    `).join('') || '<p class="muted">No completed bookings to settle.</p>';
+  }
+
+  // ---------- AUDIT ----------
+  async function loadAudit() {
+    const res = await fetch('/api/admin/audit', { headers: headers() });
+    if (!res.ok) return;
+    const list = await res.json();
+    $('auditList').innerHTML = list.map(a => `
+      <div class="audit-line">
+        ${new Date(a.created_at).toLocaleString()} — <b>${a.action}</b>
+        (${a.role || 'system'}) ${a.entity_type ? `${a.entity_type} #${a.entity_id}` : ''}
+        ${a.metadata && Object.keys(a.metadata).length ? `· ${JSON.stringify(a.metadata)}` : ''}
+      </div>
+    `).join('') || '<p class="muted">No audit entries yet.</p>';
+  }
+
+  // ---------- START ----------
+  if (token) {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (payload.role === 'admin') boot();
+    } catch {}
+  }
+</script>
 </body>
 </html>
