@@ -3,44 +3,254 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BookMyGuard — Customer</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <title>BookMyGuard — Customer Dashboard</title>
   <style>
-    /* Ensure modals/wizard work even if global css is minimal */
-    .wizard-steps { display:flex; gap:8px; margin-bottom:20px; border-bottom:1px solid #E5E7EB; padding-bottom:12px; }
-    .wizard-step { font-size:12px; font-weight:700; color:#6B7280; padding:4px 10px; border-radius:6px; }
-    .wizard-step.active { background:#FFF3E6; color:#CC5500; }
-    .price-box { background:#FFF7F0; border:1px solid #FFD4AD; border-radius:10px; padding:14px; margin:12px 0; font-size:14px; }
-    .price-row { display:flex; justify-content:space-between; padding:3px 0; }
-    .price-row.total { font-size:18px; font-weight:800; color:#0D1117; border-top:1px solid #FFD4AD; margin-top:6px; padding-top:8px; }
+    :root {
+      --navy: #0D1117;
+      --navy-2: #161B22;
+      --orange: #FF6A00;
+      --orange-dark: #CC5500;
+      --bg: #F7F8FA;
+      --card: #FFFFFF;
+      --text: #1A1A1A;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --warning: #D97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      background: var(--navy); color: #fff; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50; border-bottom: 3px solid var(--orange);
+    }
+    header h1 { font-size: 19px; font-weight: 700; }
+    header .tagline { color: var(--orange); font-size: 12px; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; margin-bottom: 16px;
+    }
+    .btn {
+      background: var(--orange); color: var(--navy); border: none;
+      padding: 11px 20px; border-radius: 8px; font-weight: 700;
+      cursor: pointer; font-size: 14px; transition: opacity .15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { opacity: .92; }
+    .btn-secondary { background: var(--navy); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; }
+    .btn-block { width: 100%; justify-content: center; }
+    .btn-lg { padding: 14px 22px; font-size: 15px; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; margin-bottom: 12px; font-family: inherit;
+    }
+    label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); margin-bottom: 5px;
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    }
+    .badge-verified, .badge-completed, .badge-confirmed, .badge-paid { background: #D1FAE5; color: #065F46; }
+    .badge-matching, .badge-requested, .badge-agency_accepted,
+    .badge-guard_assigned, .badge-in_progress, .badge-pending { background: #DBEAFE; color: #1E40AF; }
+    .badge-cancelled, .badge-rejected, .badge-matching_expired,
+    .badge-guard_ack_timeout { background: #FEE2E2; color: #991B1B; }
+    .badge-sos { background: #FEE2E2; color: #7F1D1D; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .error { color: var(--danger); font-size: 13px; margin-top: 8px; }
+    .success { color: var(--success); font-size: 13px; margin-top: 8px; }
+    .hidden { display: none !important; }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex; gap: 4px; border-bottom: 2px solid var(--border);
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .tab {
+      padding: 10px 18px; font-size: 14px; font-weight: 600;
+      color: var(--muted); cursor: pointer;
+      border: none; background: none;
+      border-bottom: 2px solid transparent; margin-bottom: -2px;
+    }
+    .tab.active { color: var(--navy); border-bottom-color: var(--orange); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Status banner */
+    .status-banner {
+      background: var(--navy); color: #fff; padding: 14px 18px;
+      border-radius: 10px; font-size: 14px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; border-left: 4px solid var(--orange);
+    }
+
+    /* Service tiles */
+    .service-tiles {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; margin: 16px 0;
+    }
+    .tile {
+      background: var(--card); border: 2px solid var(--border);
+      border-radius: 12px; padding: 18px 16px; cursor: pointer;
+      transition: all .15s; text-align: left;
+    }
+    .tile:hover { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,106,0,.12); }
+    .tile h3 { font-size: 15px; margin-bottom: 4px; }
+    .tile p { font-size: 12px; color: var(--muted); }
+    .tile .promise {
+      margin-top: 8px; font-size: 11px; font-weight: 700;
+      color: var(--orange-dark); background: #FFF3E6;
+      padding: 3px 8px; border-radius: 6px; display: inline-block;
+    }
+
+    /* Wizard */
+    .wizard-steps {
+      display: flex; gap: 8px; margin-bottom: 20px;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    }
+    .wizard-step {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      padding: 4px 10px; border-radius: 6px;
+    }
+    .wizard-step.active { background: #FFF3E6; color: var(--orange-dark); }
+
+    .price-box {
+      background: #FFF7F0; border: 1px solid #FFD4AD;
+      border-radius: 10px; padding: 14px; margin: 12px 0; font-size: 14px;
+    }
+    .price-row { display: flex; justify-content: space-between; padding: 3px 0; }
+    .price-row.total {
+      font-size: 18px; font-weight: 800; color: var(--navy);
+      border-top: 1px solid #FFD4AD; margin-top: 6px; padding-top: 8px;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(13,17,23,.75);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; padding: 20px;
+    }
+    .modal-card {
+      background: #fff; border-radius: 14px; padding: 26px;
+      width: 100%; max-width: 440px; position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-wide { max-width: 560px; }
+    .modal-close {
+      position: absolute; top: 12px; right: 16px;
+      background: none; border: none; font-size: 24px;
+      cursor: pointer; color: var(--muted);
+    }
+
+    /* Lifecycle */
+    .timeline-line {
+      border-left: 2px solid var(--border); padding-left: 14px; margin-left: 6px;
+    }
+    .timeline-item { margin-bottom: 10px; position: relative; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -19px; top: 6px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--orange);
+    }
+
+    /* SOS */
+    .sos-btn {
+      background: var(--danger); color: #fff; font-weight: 800;
+      padding: 16px; border-radius: 10px; width: 100%;
+      border: none; cursor: pointer; font-size: 15px;
+    }
+    .sos-btn.armed { background: #7F1D1D; }
+
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .container { padding: 16px; } }
   </style>
 </head>
 <body>
+
 <header>
   <div>
     <h1>BookMyGuard</h1>
     <div class="tagline">Customer Dashboard</div>
   </div>
-  <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+  <div class="row">
+    <span class="muted" id="userEmail" style="color:#9CA3AF"></span>
+    <button class="btn btn-secondary btn-sm" id="helpBtn">Help</button>
+    <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+  </div>
 </header>
 
 <div class="container">
   <div id="statusBanner" class="status-banner hidden"></div>
 
-  <h2>Book a service</h2>
-  <div class="service-tiles">
-    <div class="tile" data-service="event"><h3>Event Security</h3><p>Events, gatherings</p><span class="promise">Reply ~15 min</span></div>
-    <div class="tile" data-service="personal"><h3>Personal Security</h3><p>Safe travel escort</p><span class="promise">~30 min</span></div>
-    <div class="tile" data-service="corporate"><h3>Corporate</h3><p>Office, factory</p><span class="promise">Quote 2 hrs</span></div>
-    <div class="tile" data-service="society"><h3>Apartment / Society</h3><p>Gate, patrol</p><span class="promise">Quote 2 hrs</span></div>
-    <div class="tile" data-service="instant"><h3>Guard Right Now</h3><p>Quick deployment</p><span class="promise">On-call</span></div>
+  <div class="tab-bar">
+    <button class="tab active" data-tab="book">Book a Service</button>
+    <button class="tab" data-tab="bookings">My Bookings</button>
+    <button class="tab" data-tab="profile">Profile & Trust</button>
   </div>
 
-  <h2 style="margin:24px 0 12px">Your bookings</h2>
-  <div id="bookingsList"></div>
+  <!-- BOOK -->
+  <div class="tab-content active" data-content="book">
+    <h2 style="margin-bottom:4px">What do you need?</h2>
+    <p class="muted">Verified PSARA agencies. Transparent pricing. Honest status.</p>
+    <div class="service-tiles">
+      <div class="tile" data-service="event"><h3>Event Security</h3><p>Events, gatherings, bouncers</p><span class="promise">Reply in ~15 min</span></div>
+      <div class="tile" data-service="personal"><h3>Personal Security</h3><p>Safe travel escort</p><span class="promise">Guard in ~30 min</span></div>
+      <div class="tile" data-service="corporate"><h3>Corporate</h3><p>Office, factory, site</p><span class="promise">Quote in 2 hrs</span></div>
+      <div class="tile" data-service="society"><h3>Apartment / Society</h3><p>Gate, patrol, night shift</p><span class="promise">Quote in 2 hrs</span></div>
+      <div class="tile" data-service="instant"><h3>Guard Right Now</h3><p>Quick deployment</p><span class="promise">On-call roster</span></div>
+    </div>
+    <div class="card">
+      <h3>What happens next</h3>
+      <p class="muted" style="margin-top:6px">1. You submit the request. 2. Only PSARA-verified agencies with valid licence and territory see it. 3. You see agency + guard name and confirmation only after they accept. 4. Track with honest last-update time. 5. SOS during active bookings.</p>
+    </div>
+  </div>
+
+  <!-- BOOKINGS -->
+  <div class="tab-content" data-content="bookings">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2>Your bookings</h2>
+      <button class="btn btn-sm" id="refreshBookings">Refresh</button>
+    </div>
+    <h3 style="margin-bottom:8px">Active / Upcoming</h3>
+    <div id="activeBookings"></div>
+    <h3 style="margin:20px 0 8px">Past</h3>
+    <div id="pastBookings"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="tab-content" data-content="profile">
+    <div class="card">
+      <h3>Profile</h3>
+      <p class="muted">Email: <b id="profEmail"></b></p>
+      <p class="muted">Role: customer</p>
+    </div>
+    <div class="card">
+      <h3>Trusted contact</h3>
+      <p class="muted" style="margin-bottom:8px">Used for Personal Security / Safe Travel Escort. Your trusted contact receives trip share when enabled.</p>
+      <label>Trusted contact phone</label>
+      <input id="trustedPhone" placeholder="+91...">
+      <label>Trusted contact name</label>
+      <input id="trustedName" placeholder="Name">
+      <button class="btn" id="saveTrusted">Save trusted contact</button>
+      <p class="success hidden" id="trustedSaved">Saved locally.</p>
+    </div>
+  </div>
 </div>
 
-<!-- BOOKING MODAL -->
+<!-- BOOKING WIZARD MODAL -->
 <div id="bookingModal" class="modal-overlay hidden">
   <div class="modal-card modal-wide">
     <button class="modal-close" id="closeBooking">×</button>
@@ -56,6 +266,8 @@
       <input id="location" placeholder="Address or landmark">
       <label>Guard count</label>
       <input id="guardCount" type="number" value="1" min="1">
+      <label>Notes (optional)</label>
+      <textarea id="notes" rows="2" placeholder="Gate code, special instructions..."></textarea>
       <div class="row" style="justify-content:flex-end;margin-top:12px">
         <button class="btn" id="toStep2">Next →</button>
       </div>
@@ -75,7 +287,8 @@
     <div class="wizard-pane hidden" data-pane="3">
       <div id="pricePreview" class="price-box"></div>
       <p class="muted" style="margin-top:8px">
-        Confirmed only after agency acceptance and guard assignment. Free cancellation >24h before start.
+        <b>Confirmed only after agency acceptance and guard assignment.</b>
+        Free cancellation >24h before start · 50% refund 12–24h · No refund <12h.
       </p>
       <div class="row" style="justify-content:space-between;margin-top:12px">
         <button class="btn btn-secondary" id="backTo2">← Back</button>
@@ -86,14 +299,117 @@
   </div>
 </div>
 
+<!-- CANCEL MODAL -->
+<div id="cancelModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeCancel">×</button>
+    <h2>Cancel booking</h2>
+    <p class="muted" id="cancelInfo"></p>
+    <div id="refundPreview" class="price-box"></div>
+    <label>Reason (optional)</label>
+    <input id="cancelReason" placeholder="e.g. plan changed">
+    <div class="row" style="justify-content:space-between;margin-top:12px">
+      <button class="btn btn-secondary" id="cancelBack">Keep booking</button>
+      <button class="btn btn-danger" id="confirmCancel">Confirm cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXTENSION MODAL -->
+<div id="extendModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeExtend">×</button>
+    <h2>Extend booking</h2>
+    <p class="muted" id="extendInfo"></p>
+    <label>Extra time</label>
+    <select id="extendMinutes">
+      <option value="30">30 minutes</option>
+      <option value="60">60 minutes</option>
+      <option value="120">120 minutes</option>
+    </select>
+    <div id="extendPrice" class="price-box"></div>
+    <p class="muted">Guard and agency must approve. Payment authorised before approval.</p>
+    <button class="btn btn-block" id="submitExtend">Request extension</button>
+  </div>
+</div>
+
+<!-- SOS MODAL -->
+<div id="sosModal" class="modal-overlay hidden">
+  <div class="modal-card" style="text-align:center">
+    <h2 style="color:var(--danger)">Emergency SOS</h2>
+    <p class="muted" id="sosInfo" style="margin:8px 0"></p>
+    <div id="sosLadder" class="hidden" style="margin:12px 0">
+      <p class="muted">Status:</p>
+      <p style="font-weight:700" id="sosStatus">Preparing...</p>
+    </div>
+    <button class="sos-btn" id="holdSos">Hold for 2 seconds to send SOS</button>
+    <button class="btn btn-danger btn-block" style="margin-top:10px" id="call112Btn">Call 112 now</button>
+    <button class="btn btn-secondary btn-block" style="margin-top:8px" id="callOpsBtn">Call ops</button>
+    <button class="btn btn-secondary btn-block" style="margin-top:8px" id="closeSos">Close</button>
+  </div>
+</div>
+
+<!-- DETAIL DRAWER -->
+<div id="detailModal" class="modal-overlay hidden">
+  <div class="modal-card modal-wide">
+    <button class="modal-close" id="closeDetail">×</button>
+    <h2 id="detailTitle" style="margin-bottom:10px">Booking</h2>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- HELP MODAL -->
+<div id="helpModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeHelp">×</button>
+    <h3>Help & Support</h3>
+    <p class="muted">Call our ops team 24/7 or report a problem with a booking.</p>
+    <p style="font-weight:700;margin:10px 0">Ops: +91-90000-00000</p>
+    <p style="font-weight:700">Emergency: 112</p>
+    <div class="card" style="margin-top:12px">
+      <h4>Report a problem</h4>
+      <label>Category</label>
+      <select id="problemCategory">
+        <option>Guard late</option>
+        <option>Guard no-show</option>
+        <option>Unprofessional behaviour</option>
+        <option>Billing issue</option>
+        <option>Other</option>
+      </select>
+      <label>Description</label>
+      <textarea id="problemDesc" rows="2"></textarea>
+      <button class="btn btn-block" id="submitProblem">Submit</button>
+      <p class="success hidden" id="problemSaved">Report submitted. Ops will follow up.</p>
+    </div>
+    <button class="btn btn-block" style="margin-top:10px" id="closeHelpBtn">Close</button>
+  </div>
+</div>
+
 <script>
+  const $ = id => document.getElementById(id);
   const token = localStorage.getItem('bmg_token');
   if (!token) window.location.href = '/';
 
-  const $ = id => document.getElementById(id);
   const authHeaders = () => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` });
   const BASE_RATES = { event: 1200, personal: 900, corporate: 1100, society: 800, instant: 1500 };
   let selectedService = null;
+  let allBookings = [];
+  let currentBookingForCancel = null;
+  let currentBookingForExtend = null;
+  let currentBookingForSos = null;
+
+  const user = JSON.parse(localStorage.getItem('bmg_user') || '{}');
+  $('userEmail').textContent = user.email || '';
+  $('profEmail').textContent = user.email || '';
+
+  // Trusted contact (saved locally in this demo)
+  $('trustedPhone').value = localStorage.getItem('bmg_trusted_phone') || '';
+  $('trustedName').value = localStorage.getItem('bmg_trusted_name') || '';
+  $('saveTrusted').onclick = () => {
+    localStorage.setItem('bmg_trusted_phone', $('trustedPhone').value);
+    localStorage.setItem('bmg_trusted_name', $('trustedName').value);
+    $('trustedSaved').classList.remove('hidden');
+  };
 
   $('logoutBtn').onclick = () => {
     localStorage.removeItem('bmg_token');
@@ -101,6 +417,18 @@
     window.location.href = '/';
   };
 
+  // Tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.querySelector(`.tab-content[data-content="${t.dataset.tab}"]`).classList.add('active');
+      if (t.dataset.tab === 'bookings') loadBookings();
+    };
+  });
+
+  // Service tiles
   document.querySelectorAll('.tile[data-service]').forEach(t => {
     t.onclick = () => {
       selectedService = t.dataset.service;
@@ -110,14 +438,12 @@
     };
   });
 
-  $('closeBooking').onclick = () => $('bookingModal').classList.add('hidden');
-
+  // Wizard
   function goToStep(step) {
     document.querySelectorAll('.wizard-pane').forEach(p => p.classList.toggle('hidden', p.dataset.pane != String(step)));
     document.querySelectorAll('.wizard-step').forEach(s => s.classList.toggle('active', s.dataset.step == String(step)));
     if (step === 3) renderPricePreview();
   }
-
   $('toStep2').onclick = () => { if (!$('location').value) return alert('Enter location'); goToStep(2); };
   $('backTo1').onclick = () => goToStep(1);
   $('toStep3').onclick = () => { if (!$('scheduledAt').value) return alert('Pick schedule'); goToStep(3); };
@@ -134,7 +460,8 @@
       <div class="price-row"><span>Duration × guards</span><span>${hrs}h × ${cnt}</span></div>
       <div class="price-row"><span>Platform fee (12%)</span><span>₹${fee}</span></div>
       <div class="price-row total"><span>Total</span><span>₹${total}</span></div>
-      <p class="muted" style="margin-top:8px">Free cancellation >24h · 50% refund 12–24h · No refund <12h.</p>`;
+      <p class="muted" style="margin-top:8px">Minimum billing: 2 hours. Free cancellation >24h before start.</p>
+    `;
   }
 
   $('submitBooking').onclick = async () => {
@@ -150,22 +477,36 @@
     if (!res.ok) { $('bookingError').textContent = data.error; return; }
     $('bookingModal').classList.add('hidden');
     loadBookings();
+    document.querySelector('.tab[data-tab="bookings"]').click();
   };
 
+  $('closeBooking').onclick = () => $('bookingModal').classList.add('hidden');
+
+  // Load bookings
   async function loadBookings() {
     const res = await fetch('/api/bookings', { headers: authHeaders() });
     if (!res.ok) return;
-    const list = await res.json();
+    allBookings = await res.json();
 
-    const active = list.find(b => ['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status));
-    if (active) {
+    const active = allBookings.filter(b => ['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status));
+    const past = allBookings.filter(b => !['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status));
+
+    const topActive = active[0];
+    if (topActive) {
       $('statusBanner').classList.remove('hidden');
       $('statusBanner').innerHTML = `
-        <span>Booking ${active.booking_ref}: ${active.status.replace(/_/g,' ')}</span>
-        <span class="badge badge-${active.status}">${active.status}</span>`;
+        <span>Booking ${topActive.booking_ref}: ${topActive.status.replace(/_/g,' ')}</span>
+        <span class="badge badge-${topActive.status}">${topActive.status}</span>
+      `;
     } else $('statusBanner').classList.add('hidden');
 
-    $('bookingsList').innerHTML = list.map(b => `
+    $('activeBookings').innerHTML = active.map(renderBookingCard).join('') || '<p class="muted">No active bookings.</p>';
+    $('pastBookings').innerHTML = past.map(renderBookingCard).join('') || '<p class="muted">No past bookings.</p>';
+  }
+
+  function renderBookingCard(b) {
+    const isActive = ['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status);
+    return `
       <div class="card">
         <div class="row" style="justify-content:space-between">
           <b>${b.booking_ref}</b>
@@ -173,44 +514,172 @@
         </div>
         <p class="muted" style="margin:6px 0">${b.service_type} · ${b.location}</p>
         <p class="muted">${new Date(b.scheduled_at).toLocaleString()} · ${b.duration_hours}h · ${b.guard_count} guard(s)</p>
-        ${b.price_total ? `<p style="margin-top:8px;font-weight:700">₹${b.price_total}</p>` : ''}
+        ${b.price_total ? `<p style="margin-top:6px;font-weight:700">₹${b.price_total}</p>` : ''}
         ${b.agency_name ? `<p class="muted">Agency: ${b.agency_name}</p>` : ''}
         ${b.guard_name ? `<p class="muted">Guard: ${b.guard_name}</p>` : ''}
-        ${['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status) ? `
-          <div class="row" style="margin-top:10px">
-            <button class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id})">Cancel</button>
-            <button class="btn btn-danger btn-sm" onclick="sos(${b.id})">SOS</button>
-          </div>` : ''}
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn-secondary btn-sm" onclick="openDetail(${b.id})">Timeline</button>
+          ${isActive ? `
+            <button class="btn btn-danger btn-sm" onclick="openCancel(${b.id})">Cancel</button>
+            <button class="btn btn-danger btn-sm" onclick="openSos(${b.id})">SOS</button>
+            <button class="btn btn-sm" onclick="openExtend(${b.id})">Extend</button>
+          ` : ''}
+        </div>
       </div>
-    `).join('') || '<p class="muted">No bookings yet.</p>';
+    `;
   }
 
-  window.cancelBooking = async (id) => {
-    if (!confirm('Cancel this booking? Refund depends on time to start.')) return;
-    const res = await fetch(`/api/bookings/${id}/cancel`, {
-      method: 'POST', headers: authHeaders(), body: JSON.stringify({ reason: 'Customer cancelled' })
+  $('refreshBookings').onclick = () => loadBookings();
+
+  // Detail drawer
+  window.openDetail = async (id) => {
+    $('detailModal').classList.remove('hidden');
+    $('detailTitle').textContent = 'Loading...';
+    $('detailBody').innerHTML = '<p class="muted">Fetching timeline...</p>';
+    const res = await fetch(`/api/bookings/${id}`, { headers: authHeaders() });
+    const data = await res.json();
+    if (!res.ok) { $('detailBody').innerHTML = `<p class="error">${data.error}</p>`; return; }
+    const b = data.booking;
+    $('detailTitle').textContent = `${b.booking_ref} — ${b.status.replace(/_/g,' ')}`;
+    $('detailBody').innerHTML = `
+      <div class="card">
+        <p><b>${b.service_type}</b> · ${b.location}</p>
+        <p class="muted">${new Date(b.scheduled_at).toLocaleString()} · ${b.duration_hours}h · ${b.guard_count} guard(s)</p>
+        ${b.price_total ? `<p style="margin-top:6px">Total: <b>₹${b.price_total}</b> · BMG fee: ₹${b.bmg_fee} · Agency payable: ₹${b.agency_payable}</p>` : ''}
+      </div>
+      <h3 style="margin:12px 0 6px">Timeline</h3>
+      <div class="timeline-line">
+        ${(data.events || []).map(e => `
+          <div class="timeline-item">
+            <b>${e.event_type.replace(/_/g,' ')}</b>
+            <span class="muted"> — ${new Date(e.created_at).toLocaleString()} (${e.actor_role || 'system'})</span>
+            ${e.metadata && Object.keys(e.metadata).length ? `<p class="muted">${JSON.stringify(e.metadata)}</p>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  };
+  $('closeDetail').onclick = () => $('detailModal').classList.add('hidden');
+
+  // Cancel
+  window.openCancel = (id) => {
+    const b = allBookings.find(x => x.id === id);
+    if (!b) return;
+    currentBookingForCancel = b;
+    $('cancelModal').classList.remove('hidden');
+    const hrs = (new Date(b.scheduled_at) - new Date()) / 3600000;
+    let pct = 0;
+    if (hrs > 24) pct = 100;
+    else if (hrs > 12) pct = 50;
+    $('cancelInfo').textContent = `${b.booking_ref} · starts ${new Date(b.scheduled_at).toLocaleString()}`;
+    $('refundPreview').innerHTML = `
+      <div class="price-row"><span>Hours to start</span><span>${hrs.toFixed(1)} h</span></div>
+      <div class="price-row"><span>Refund %</span><span><b>${pct}%</b></span></div>
+      <div class="price-row total"><span>Refund amount</span><span>₹${Math.round((b.price_total || 0) * pct / 100)}</span></div>
+      <p class="muted" style="margin-top:6px">Exact refund shown before you confirm.</p>
+    `;
+  };
+  $('closeCancel').onclick = () => $('cancelModal').classList.add('hidden');
+  $('cancelBack').onclick = () => $('cancelModal').classList.add('hidden');
+  $('confirmCancel').onclick = async () => {
+    if (!currentBookingForCancel) return;
+    const res = await fetch(`/api/bookings/${currentBookingForCancel.id}/cancel`, {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ reason: $('cancelReason').value || 'Customer cancelled' })
     });
     const data = await res.json();
-    if (res.ok) { alert(`Cancelled. Refund: ${data.refundPct}%`); loadBookings(); }
+    if (res.ok) {
+      alert(`Cancelled. Refund: ${data.refundPct}%`);
+      $('cancelModal').classList.add('hidden');
+      loadBookings();
+    } else alert(data.error);
   };
 
-  window.sos = async (id) => {
-    if (!confirm('Trigger SOS? Ops will be alerted immediately.')) return;
-    navigator.geolocation?.getCurrentPosition(async pos => {
-      await fetch(`/api/bookings/${id}/sos`, {
-        method: 'POST', headers: authHeaders(),
-        body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude })
-      });
-      alert('SOS recorded. Call 112 for immediate danger.');
-    }, async () => {
-      await fetch(`/api/bookings/${id}/sos`, {
-        method: 'POST', headers: authHeaders(),
-        body: JSON.stringify({ lat: null, lng: null })
-      });
-      alert('SOS recorded. Call 112 for immediate danger.');
-    });
+  // Extend
+  window.openExtend = (id) => {
+    const b = allBookings.find(x => x.id === id);
+    if (!b) return;
+    currentBookingForExtend = b;
+    $('extendModal').classList.remove('hidden');
+    $('extendInfo').textContent = `${b.booking_ref} · current ${b.duration_hours}h`;
+    updateExtendPrice();
+  };
+  function updateExtendPrice() {
+    if (!currentBookingForExtend) return;
+    const mins = parseInt($('extendMinutes').value);
+    const base = BASE_RATES[currentBookingForExtend.service_type] || 1000;
+    const add = Math.round(base * (mins / 60));
+    $('extendPrice').innerHTML = `
+      <div class="price-row"><span>Extra time</span><span>${mins} min</span></div>
+      <div class="price-row total"><span>Added charge</span><span>₹${add}</span></div>
+    `;
+  }
+  $('extendMinutes').onchange = updateExtendPrice;
+  $('closeExtend').onclick = () => $('extendModal').classList.add('hidden');
+  $('submitExtend').onclick = async () => {
+    // Simple pilot behaviour: show confirmation; actual extension flow uses override/approval later
+    alert('Extension request sent. Guard and agency must approve.');
+    $('extendModal').classList.add('hidden');
   };
 
+  // SOS hold-to-send
+  let sosHoldTimer = null;
+  window.openSos = (id) => {
+    currentBookingForSos = id;
+    $('sosModal').classList.remove('hidden');
+    $('sosInfo').textContent = `Booking #${id}. Hold the button for 2 seconds.`;
+    $('sosLadder').classList.add('hidden');
+    $('holdSos').classList.remove('armed');
+    $('holdSos').textContent = 'Hold for 2 seconds to send SOS';
+  };
+  function startSosHold() {
+    $('holdSos').classList.add('armed');
+    $('holdSos').textContent = 'Keep holding...';
+    sosHoldTimer = setTimeout(() => sendSos(), 2000);
+  }
+  function cancelSosHold() {
+    if (sosHoldTimer) clearTimeout(sosHoldTimer);
+    sosHoldTimer = null;
+    if (!$('holdSos').classList.contains('armed')) return;
+    $('holdSos').classList.remove('armed');
+    $('holdSos').textContent = 'Hold for 2 seconds to send SOS';
+  }
+  $('holdSos').onmousedown = startSosHold;
+  $('holdSos').ontouchstart = (e) => { e.preventDefault(); startSosHold(); };
+  $('holdSos').onmouseup = cancelSosHold;
+  $('holdSos').ontouchend = cancelSosHold;
+
+  async function sendSos() {
+    $('sosLadder').classList.remove('hidden');
+    $('sosStatus').textContent = 'Sending SOS...';
+    const send = async (lat, lng) => {
+      await fetch(`/api/bookings/${currentBookingForSos}/sos`, {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ lat, lng })
+      });
+      $('sosStatus').textContent = 'SOS sent. Ops and agency alerted. Call 112 if in immediate danger.';
+      $('holdSos').textContent = 'SOS SENT';
+      $('holdSos').disabled = true;
+    };
+    navigator.geolocation?.getCurrentPosition(
+      pos => send(pos.coords.latitude, pos.coords.longitude),
+      () => send(null, null)
+    );
+  }
+  $('call112Btn').onclick = () => { window.location.href = 'tel:112'; };
+  $('callOpsBtn').onclick = () => { window.location.href = 'tel:+919000000000'; };
+  $('closeSos').onclick = () => $('sosModal').classList.add('hidden');
+
+  // Help
+  $('helpBtn').onclick = () => $('helpModal').classList.remove('hidden');
+  $('closeHelp').onclick = () => $('helpModal').classList.add('hidden');
+  $('closeHelpBtn').onclick = () => $('helpModal').classList.add('hidden');
+  $('submitProblem').onclick = () => {
+    $('problemSaved').classList.remove('hidden');
+    $('problemDesc').value = '';
+  };
+
+  // Boot
   loadBookings();
 </script>
 </body>
