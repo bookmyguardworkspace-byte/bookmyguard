@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BookMyGuard — PSARA-verified security marketplace. Book verified agencies with transparent pricing and honest status.">
+  <meta name="description" content="BookMyGuard — Your Safety. Our Priority. PSARA-verified security marketplace.">
   <title>BookMyGuard — Your Safety. Our Priority.</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
-
     :root {
       --navy: #0D1117;
       --navy-2: #161B22;
@@ -19,11 +17,9 @@
       --muted: #6B7280;
       --border: #E5E7EB;
       --danger: #DC2626;
-      --glass-bg: rgba(255, 255, 255, 0.08);
-      --glass-border: rgba(255, 255, 255, 0.18);
-      --glass-light: rgba(255, 255, 255, 0.65);
-      --glass-light-border: rgba(255, 255, 255, 0.55);
-      --font: "Times New Roman", Times, "Libre Baskerville", serif;
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --font: "Times New Roman", Times, Georgia, serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,37 +34,116 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ============ ANIMATED BACKGROUND ============ */
-    .bg-orbs {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    /* ================= SPLASH INTRO (BG LOGO REVEAL) ================= */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 50% 45%, #131A24 0%, #0D1117 55%, #05070A 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity 0.75s cubic-bezier(.4,0,.2,1), transform 0.75s cubic-bezier(.4,0,.2,1), visibility 0.75s;
     }
+    #splash.done {
+      opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none;
+    }
+    .splash-bg-grid {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle at 50% 85%, rgba(255,106,0,0.22), transparent 55%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center;
+      animation: splashPop 1s cubic-bezier(.2,.9,.3,1.15) both;
+    }
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.65) translateY(20px); filter: blur(8px); }
+      60% { opacity: 1; transform: scale(1.04) translateY(0); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+    }
+
+    .splash-icon-ring {
+      position: relative;
+      width: 118px; height: 118px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #111720, #080C12);
+      border: 1px solid rgba(255,106,0,0.38);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 18px 50px rgba(0,0,0,0.7), 0 0 44px rgba(255,106,0,0.28);
+      margin-bottom: 22px;
+    }
+    .splash-icon-ring::after {
+      content: '';
+      position: absolute; inset: -12px;
+      border-radius: 34px;
+      border: 1px solid rgba(255,106,0,0.24);
+      animation: ringPulse 2.2s ease-out infinite;
+    }
+    @keyframes ringPulse {
+      0% { transform: scale(0.96); opacity: 0.75; }
+      70% { transform: scale(1.14); opacity: 0; }
+      100% { transform: scale(1.14); opacity: 0; }
+    }
+
+    .splash-wordmark {
+      font-size: 34px; letter-spacing: -0.02em; font-weight: 700;
+      color: #fff; line-height: 1.1; margin-bottom: 10px;
+    }
+    .splash-wordmark span { color: var(--orange); }
+    .splash-tagline {
+      font-size: 12px; letter-spacing: 0.24em; color: #D1D5DB;
+      text-transform: uppercase; font-weight: 600;
+    }
+
+    .splash-scanbar {
+      position: relative; z-index: 2;
+      width: 220px; height: 3px; margin-top: 26px;
+      background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden;
+    }
+    .splash-scanbar::after {
+      content: '';
+      position: absolute; left: -40%; top: 0; bottom: 0; width: 40%;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+      animation: scanline 1.35s ease-in-out infinite;
+    }
+    @keyframes scanline {
+      0% { left: -40%; }
+      100% { left: 105%; }
+    }
+
+    /* ================= ANIMATED BACKGROUND ORBS ================= */
+    .bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .orb {
-      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.45;
+      position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.42;
       animation: floatOrb 18s ease-in-out infinite;
     }
-    .orb-1 { width: 480px; height: 480px; background: #FF6A00; top: -120px; left: -100px; }
-    .orb-2 { width: 420px; height: 420px; background: #2563EB; bottom: -140px; right: -100px; animation-delay: -6s; }
-    .orb-3 { width: 360px; height: 360px; background: #FF8A3D; top: 40%; left: 50%; animation-delay: -12s; opacity: 0.25; }
+    .orb-1 { width: 500px; height: 500px; background: #FF6A00; top: -140px; left: -120px; }
+    .orb-2 { width: 440px; height: 440px; background: #1D4ED8; bottom: -150px; right: -110px; animation-delay: -6s; }
+    .orb-3 { width: 380px; height: 380px; background: #FF8A3D; top: 42%; left: 50%; animation-delay: -12s; opacity: 0.2; }
 
     @keyframes floatOrb {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      33% { transform: translate(40px, -50px) scale(1.08); }
-      66% { transform: translate(-30px, 40px) scale(0.95); }
+      33% { transform: translate(42px, -52px) scale(1.08); }
+      66% { transform: translate(-32px, 42px) scale(0.94); }
     }
 
-    /* ============ REVEAL ANIMATIONS ============ */
+    /* ================= REVEAL ================= */
     .reveal {
-      opacity: 0; transform: translateY(28px);
+      opacity: 0; transform: translateY(26px);
       transition: opacity 0.8s cubic-bezier(.2,.7,.2,1), transform 0.8s cubic-bezier(.2,.7,.2,1);
     }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    /* ============ HEADER ============ */
+    /* ================= HEADER ================= */
     .landing-header {
       position: sticky; top: 0; z-index: 100;
-      padding: 14px 32px;
+      padding: 12px 32px;
       display: flex; justify-content: space-between; align-items: center;
-      background: rgba(13, 17, 23, 0.55);
+      background: rgba(13, 17, 23, 0.62);
       backdrop-filter: blur(18px) saturate(160%);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       border-bottom: 1px solid var(--glass-border);
@@ -79,21 +154,29 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-mark {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--orange), var(--orange-2));
-      color: var(--navy); display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 18px;
-      box-shadow: 0 0 24px rgba(255,106,0,0.55);
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(145deg, #141B25, #0B1017);
+      border: 1px solid rgba(255,106,0,0.42);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 22px rgba(255,106,0,0.35);
       animation: pulseGlow 3s ease-in-out infinite;
+      transition: transform 0.25s ease;
     }
+    .brand:hover .brand-icon { transform: rotate(-4deg) scale(1.05); }
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 20px rgba(255,106,0,0.45); }
-      50% { box-shadow: 0 0 34px rgba(255,106,0,0.85); }
+      0%, 100% { box-shadow: 0 0 16px rgba(255,106,0,0.35); }
+      50% { box-shadow: 0 0 30px rgba(255,106,0,0.75); }
     }
-    .brand h1 { font-size: 21px; color: #fff; letter-spacing: 0.02em; }
-    .brand .tagline { color: var(--orange); font-size: 11px; font-style: italic; }
+    .brand-text h1 {
+      font-size: 20px; color: #fff; letter-spacing: -0.01em; line-height: 1.1;
+    }
+    .brand-text h1 span { color: var(--orange); }
+    .brand-text .tagline {
+      color: #9CA3AF; font-size: 9.5px; letter-spacing: 0.19em;
+      text-transform: uppercase; font-weight: 600; margin-top: 2px;
+    }
 
     .landing-nav { display: flex; gap: 26px; align-items: center; }
     .landing-nav a {
@@ -108,7 +191,7 @@
     .landing-nav a:hover { color: #fff; }
     .landing-nav a:hover::after { width: 100%; }
 
-    /* ============ BUTTONS ============ */
+    /* ================= BUTTONS ================= */
     .btn {
       background: linear-gradient(135deg, var(--orange), var(--orange-2));
       color: var(--navy); border: none;
@@ -117,9 +200,9 @@
       transition: transform 0.15s ease, box-shadow 0.25s ease, opacity 0.2s;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       text-decoration: none;
-      box-shadow: 0 4px 18px rgba(255,106,0,0.35);
+      box-shadow: 0 4px 18px rgba(255,106,0,0.38);
     }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,106,0,0.55); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,106,0,0.58); }
     .btn:active { transform: translateY(0) scale(0.98); }
 
     .btn-glass {
@@ -128,38 +211,48 @@
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       box-shadow: none;
     }
-    .btn-glass:hover { background: rgba(255,255,255,0.16); box-shadow: 0 4px 20px rgba(255,255,255,0.08); }
+    .btn-glass:hover { background: rgba(255,255,255,0.15); }
 
-    .btn-sm { padding: 7px 14px; font-size: 13px; }
+    .btn-sm { padding: 7px 15px; font-size: 13px; }
     .btn-lg { padding: 15px 28px; font-size: 15px; }
     .btn-block { width: 100%; }
 
-    /* ============ HERO ============ */
+    /* ================= HERO ================= */
     .hero {
       position: relative; z-index: 1;
-      padding: 80px 32px 60px;
+      padding: 76px 32px 64px;
       max-width: 1200px; margin: 0 auto;
       display: grid; grid-template-columns: 1.15fr 0.85fr;
       gap: 48px; align-items: center;
     }
     .hero-eyebrow {
-      display: inline-block;
-      background: rgba(255,106,0,0.14);
-      border: 1px solid rgba(255,106,0,0.35);
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,106,0,0.13);
+      border: 1px solid rgba(255,106,0,0.36);
       color: var(--orange);
-      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em;
       padding: 7px 14px; border-radius: 24px; margin-bottom: 20px;
       animation: fadeInUp 0.8s ease both;
     }
+    .hero-eyebrow .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--orange);
+      box-shadow: 0 0 10px var(--orange);
+      animation: blinkDot 1.8s ease-in-out infinite;
+    }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
     .hero-title {
-      font-size: 54px; line-height: 1.08; margin-bottom: 18px;
+      font-size: 52px; line-height: 1.08; margin-bottom: 18px;
       font-weight: 700; letter-spacing: -0.02em;
       animation: fadeInUp 0.9s ease both 0.1s;
     }
     .hero-highlight {
       display: block;
-      background: linear-gradient(90deg, var(--orange), var(--orange-2), #FFD18A, var(--orange));
-      background-size: 300% 100%;
+      background: linear-gradient(90deg, var(--orange), #FFB067, var(--orange));
+      background-size: 240% 100%;
       -webkit-background-clip: text; background-clip: text;
       color: transparent;
       animation: gradientShift 6s ease infinite;
@@ -195,56 +288,98 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Hero glass card */
-    .hero-visual { display: flex; justify-content: center; perspective: 1000px; }
-    .hero-card {
-      background: rgba(255,255,255,0.92);
-      color: var(--text);
-      border-radius: 18px; padding: 24px; width: 100%; max-width: 360px;
-      border: 1px solid rgba(255,255,255,0.6);
-      box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,106,0,0.25) inset;
-      animation: floatCard 6s ease-in-out infinite;
+    /* ================= SPLASH SCREEN MOCKUP IN HERO ================= */
+    .hero-visual { display: flex; justify-content: center; perspective: 1100px; }
+
+    .phone-mockup {
+      width: 290px;
+      border-radius: 38px;
+      padding: 12px;
+      background: linear-gradient(145deg, #252C37, #0B0F15);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow:
+        0 38px 90px rgba(0,0,0,0.75),
+        0 0 0 1px rgba(255,106,0,0.18) inset;
+      animation: floatPhone 6s ease-in-out infinite;
       position: relative;
     }
-    .hero-card::before {
-      content: ''; position: absolute; inset: -2px; border-radius: 20px;
-      background: linear-gradient(120deg, transparent, rgba(255,106,0,0.5), transparent);
-      z-index: -1; filter: blur(14px); opacity: 0.7;
-      animation: gradientShift 5s linear infinite;
-      background-size: 300% 100%;
+    .phone-mockup::before {
+      content: '';
+      position: absolute; inset: -20px;
+      border-radius: 52px;
+      background: radial-gradient(circle, rgba(255,106,0,0.28), transparent 70%);
+      z-index: -1; filter: blur(22px);
     }
-    @keyframes floatCard {
-      0%, 100% { transform: translateY(0) rotateX(0deg); }
-      50% { transform: translateY(-12px) rotateX(2deg); }
+    @keyframes floatPhone {
+      0%, 100% { transform: translateY(0) rotateY(-4deg) rotateX(1deg); }
+      50% { transform: translateY(-14px) rotateY(-2deg) rotateX(2deg); }
     }
-    .hero-card-row { display: flex; gap: 8px; margin-bottom: 14px; }
-    .hero-card h4 { font-size: 17px; margin-bottom: 4px; }
-    .hero-card-line {
-      display: flex; justify-content: space-between;
-      padding: 8px 0; font-size: 13px; border-bottom: 1px dashed #E5E7EB;
-    }
-    .hero-card-total { border-bottom: none; font-size: 17px; padding-top: 10px; font-weight: 700; }
-    .hero-card-total b { color: var(--orange-dark); }
 
-    .badge {
-      display: inline-block; padding: 3px 10px; border-radius: 20px;
-      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    .phone-screen {
+      border-radius: 28px;
+      background: linear-gradient(180deg, #090D14 0%, #0D1117 55%, #0A0E14 100%);
+      overflow: hidden;
+      position: relative;
+      padding: 34px 20px 24px;
+      min-height: 470px;
+      display: flex; flex-direction: column; align-items: center;
+      border: 1px solid rgba(255,255,255,0.06);
     }
-    .badge-verified { background: #D1FAE5; color: #065F46; }
-    .badge-active { background: #DBEAFE; color: #1E40AF; }
+    .phone-notch {
+      width: 92px; height: 22px; border-radius: 14px;
+      background: #04060A; position: absolute; top: 10px; left: 50%;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
 
-    /* ============ SECTIONS ============ */
+    .phone-logo {
+      margin-top: 44px;
+      width: 86px; height: 86px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #111823, #070B10);
+      border: 1px solid rgba(255,106,0,0.34);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 30px rgba(255,106,0,0.28);
+      margin-bottom: 18px;
+    }
+    .phone-wordmark { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .phone-wordmark span { color: var(--orange); }
+    .phone-tagline {
+      font-size: 8.5px; letter-spacing: 0.2em; color: #D1D5DB;
+      text-transform: uppercase; font-weight: 600;
+      margin-bottom: 34px;
+    }
+
+    /* City silhouette + orange mesh at bottom of phone */
+    .phone-city {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 190px;
+      pointer-events: none;
+    }
+    .city-svg { width: 100%; height: 100%; display: block; }
+    .mesh-glow {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 110px;
+      background: radial-gradient(ellipse at 50% 100%, rgba(255,106,0,0.55), transparent 68%);
+      filter: blur(8px);
+      animation: meshPulse 3.6s ease-in-out infinite;
+    }
+    @keyframes meshPulse {
+      0%, 100% { opacity: 0.7; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.08); }
+    }
+
+    /* ================= SECTIONS ================= */
     .landing-section {
       position: relative; z-index: 1;
       padding: 72px 32px; max-width: 1150px; margin: 0 auto;
     }
     .section-title {
       font-size: 34px; font-weight: 700; text-align: center; margin-bottom: 10px;
-      letter-spacing: -0.01em;
     }
-    .section-sub { text-align: center; color: #9CA3AF; margin-bottom: 46px; font-size: 15px; font-style: italic; }
+    .section-sub {
+      text-align: center; color: #9CA3AF; margin-bottom: 46px;
+      font-size: 15px; font-style: italic;
+    }
 
-    /* How it works */
     .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
     .step-card {
       background: var(--glass-bg);
@@ -255,7 +390,7 @@
     }
     .step-card:hover {
       transform: translateY(-6px);
-      border-color: rgba(255,106,0,0.6);
+      border-color: rgba(255,106,0,0.62);
       box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 0 24px rgba(255,106,0,0.18);
     }
     .step-num {
@@ -269,7 +404,6 @@
     .step-card h4 { font-size: 17px; margin-bottom: 6px; }
     .step-card p { font-size: 13.5px; color: #B6BDC7; }
 
-    /* Services tiles */
     .service-tiles {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px;
     }
@@ -283,7 +417,7 @@
     }
     .tile:hover {
       transform: translateY(-6px) scale(1.02);
-      border-color: rgba(255,106,0,0.7);
+      border-color: rgba(255,106,0,0.72);
       box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 26px rgba(255,106,0,0.22);
     }
     .tile h3 { font-size: 16px; margin-bottom: 4px; }
@@ -295,7 +429,6 @@
       padding: 4px 10px; border-radius: 8px; display: inline-block;
     }
 
-    /* Pros */
     .pros-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
     .pro-card {
       background: var(--glass-bg);
@@ -315,7 +448,6 @@
     .pro-card h4 { font-size: 16px; margin-bottom: 6px; }
     .pro-card p { font-size: 13.5px; color: #B6BDC7; }
 
-    /* Final CTA */
     .final-cta {
       position: relative; z-index: 1;
       text-align: center; padding: 80px 32px;
@@ -333,7 +465,7 @@
       color: #8B95A5; padding: 28px 32px; text-align: center; font-size: 13px;
     }
 
-    /* ============ MODALS (Glass) ============ */
+    /* ================= MODALS ================= */
     .modal-overlay {
       position: fixed; inset: 0;
       background: rgba(6, 9, 15, 0.72);
@@ -345,7 +477,7 @@
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
     .modal-card {
-      background: rgba(255,255,255,0.94);
+      background: rgba(255,255,255,0.95);
       color: var(--text);
       border-radius: 18px; padding: 30px;
       width: 100%; max-width: 430px; position: relative;
@@ -365,8 +497,16 @@
     }
     .modal-close:hover { color: var(--danger); transform: rotate(90deg); }
 
-    .auth-title { font-size: 24px; margin-bottom: 4px; }
-    .auth-sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; font-style: italic; }
+    .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .auth-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(145deg, #141B25, #0B1017);
+      border: 1px solid rgba(255,106,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(255,106,0,0.25);
+    }
+    .auth-title { font-size: 22px; margin-bottom: 2px; }
+    .auth-sub { color: var(--muted); font-size: 12.5px; font-style: italic; }
 
     input, select {
       width: 100%; padding: 12px 14px;
@@ -394,25 +534,47 @@
     }
     .link-btn:hover { color: var(--orange); }
 
-    /* ============ MOBILE ============ */
+    /* ================= MOBILE ================= */
     @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; padding: 48px 20px 40px; gap: 36px; }
-      .hero-title { font-size: 36px; }
+      .hero { grid-template-columns: 1fr; padding: 44px 20px 40px; gap: 38px; }
+      .hero-title { font-size: 35px; }
       .landing-nav a { display: none; }
-      .landing-header { padding: 12px 16px; }
+      .landing-header { padding: 10px 16px; }
       .landing-section { padding: 52px 20px; }
       .section-title { font-size: 27px; }
       .final-cta h3 { font-size: 25px; }
+      .phone-mockup { width: 256px; }
     }
     @media (max-width: 480px) {
-      .hero-title { font-size: 30px; }
-      .hero-card { max-width: 100%; }
+      .hero-title { font-size: 29px; }
       .btn-lg { padding: 13px 20px; font-size: 14px; }
       .modal-card { padding: 22px; }
+      .brand-text h1 { font-size: 18px; }
+      .brand-text .tagline { font-size: 8.5px; }
+      .phone-mockup { width: 240px; }
+      .phone-screen { min-height: 420px; }
     }
   </style>
 </head>
 <body>
+
+<!-- ================= BG LOGO SPLASH INTRO ================= -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-bg-grid"></div>
+  <div class="splash-logo-wrap">
+    <div class="splash-icon-ring">
+      <!-- Exact BG Monogram -->
+      <svg width="62" height="62" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="7" stroke-linejoin="round"/>
+        <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+        <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="7" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="splash-wordmark">BookMy<span>Guard</span></div>
+    <div class="splash-tagline">Your Safety. Our Priority.</div>
+  </div>
+  <div class="splash-scanbar"></div>
+</div>
 
 <!-- Animated background orbs -->
 <div class="bg-orbs">
@@ -421,15 +583,22 @@
   <div class="orb orb-3"></div>
 </div>
 
-<!-- HEADER -->
+<!-- ================= HEADER ================= -->
 <header class="landing-header">
-  <div class="brand">
-    <div class="brand-mark">B</div>
-    <div>
-      <h1>BookMyGuard</h1>
-      <div class="tagline">Your safety. Our priority.</div>
+  <a class="brand" href="#">
+    <div class="brand-icon">
+      <!-- Small BG mark -->
+      <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+        <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+        <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+      </svg>
     </div>
-  </div>
+    <div class="brand-text">
+      <h1>BookMy<span>Guard</span></h1>
+      <div class="tagline">Your Safety. Our Priority.</div>
+    </div>
+  </a>
   <nav class="landing-nav">
     <a href="#how">How it works</a>
     <a href="#services">Services</a>
@@ -438,10 +607,10 @@
   </nav>
 </header>
 
-<!-- HERO -->
+<!-- ================= HERO ================= -->
 <section class="hero">
   <div>
-    <span class="hero-eyebrow">PSARA-VERIFIED SECURITY MARKETPLACE</span>
+    <span class="hero-eyebrow"><span class="dot"></span> PSARA-VERIFIED SECURITY MARKETPLACE</span>
     <h2 class="hero-title">
       Security, when you need it.
       <span class="hero-highlight">Verified. Transparent. Fast.</span>
@@ -461,23 +630,86 @@
       <div class="trust-pill">✓ 24/7 ops + SOS</div>
     </div>
   </div>
+
+  <!-- SPLASH SCREEN PHONE MOCKUP (from brand deck) -->
   <div class="hero-visual">
-    <div class="hero-card">
-      <div class="hero-card-row">
-        <span class="badge badge-verified">PSARA VERIFIED</span>
-        <span class="badge badge-active">CONFIRMED</span>
+    <div class="phone-mockup">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+
+        <div class="phone-logo">
+          <svg width="48" height="48" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+            <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+            <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="phone-wordmark">BookMy<span>Guard</span></div>
+        <div class="phone-tagline">Your Safety. Our Priority.</div>
+
+        <!-- City silhouette + orange mesh -->
+        <div class="phone-city">
+          <div class="mesh-glow"></div>
+          <svg class="city-svg" viewBox="0 0 300 190" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- City skyline silhouette -->
+            <g fill="#0F141C">
+              <rect x="8" y="120" width="22" height="70"/>
+              <rect x="34" y="98" width="18" height="92"/>
+              <rect x="56" y="132" width="26" height="58"/>
+              <rect x="86" y="86" width="20" height="104"/>
+              <rect x="110" y="112" width="28" height="78"/>
+              <rect x="142" y="72" width="18" height="118"/>
+              <rect x="164" y="108" width="24" height="82"/>
+              <rect x="192" y="90" width="20" height="100"/>
+              <rect x="216" y="126" width="26" height="64"/>
+              <rect x="246" y="102" width="20" height="88"/>
+              <rect x="270" y="128" width="24" height="62"/>
+            </g>
+            <!-- Tiny lit windows -->
+            <g fill="#FF6A00" opacity="0.55">
+              <rect x="14" y="132" width="3" height="4"/>
+              <rect x="22" y="146" width="3" height="4"/>
+              <rect x="40" y="110" width="3" height="4"/>
+              <rect x="44" y="132" width="3" height="4"/>
+              <rect x="92" y="100" width="3" height="4"/>
+              <rect x="96" y="126" width="3" height="4"/>
+              <rect x="148" y="86" width="3" height="4"/>
+              <rect x="150" y="112" width="3" height="4"/>
+              <rect x="198" y="104" width="3" height="4"/>
+              <rect x="252" y="116" width="3" height="4"/>
+            </g>
+            <!-- Orange network mesh lines -->
+            <g stroke="#FF6A00" stroke-width="0.9" opacity="0.75">
+              <line x1="20" y1="185" x2="80" y2="150"/>
+              <line x1="80" y1="150" x2="150" y2="172"/>
+              <line x1="150" y1="172" x2="220" y2="142"/>
+              <line x1="220" y1="142" x2="280" y2="180"/>
+              <line x1="40" y1="176" x2="120" y2="160"/>
+              <line x1="120" y1="160" x2="190" y2="178"/>
+              <line x1="190" y1="178" x2="260" y2="156"/>
+              <line x1="70" y1="182" x2="160" y2="150"/>
+              <line x1="160" y1="150" x2="240" y2="170"/>
+            </g>
+            <!-- Glowing orange nodes -->
+            <g fill="#FFB067">
+              <circle cx="20" cy="185" r="2"/>
+              <circle cx="80" cy="150" r="2.4"/>
+              <circle cx="150" cy="172" r="2.8"/>
+              <circle cx="220" cy="142" r="2.4"/>
+              <circle cx="280" cy="180" r="2"/>
+              <circle cx="120" cy="160" r="2"/>
+              <circle cx="190" cy="178" r="2"/>
+              <circle cx="260" cy="156" r="2"/>
+            </g>
+          </svg>
+        </div>
       </div>
-      <h4>Event Security · 4 guards</h4>
-      <p class="muted">SecureX Agency · Bengaluru Urban</p>
-      <div class="hero-card-line"><span>Rate</span><b>₹1,200/hr</b></div>
-      <div class="hero-card-line"><span>Duration</span><b>6 hrs × 4</b></div>
-      <div class="hero-card-line"><span>Platform fee</span><b>₹3,456</b></div>
-      <div class="hero-card-line hero-card-total"><span>Total</span><b>₹28,800</b></div>
     </div>
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
+<!-- ================= HOW IT WORKS ================= -->
 <section id="how" class="landing-section">
   <h3 class="section-title reveal">How BookMyGuard works</h3>
   <p class="section-sub reveal">Four clear steps. No hidden charges. No fake live-tracking.</p>
@@ -489,7 +721,7 @@
   </div>
 </section>
 
-<!-- SERVICES -->
+<!-- ================= SERVICES ================= -->
 <section id="services" class="landing-section">
   <h3 class="section-title reveal">What you can book</h3>
   <p class="section-sub reveal">Five clear service categories. Instant only where ops can honour it.</p>
@@ -502,7 +734,7 @@
   </div>
 </section>
 
-<!-- TRUST / PROS -->
+<!-- ================= TRUST / PROS ================= -->
 <section id="trust" class="landing-section">
   <h3 class="section-title reveal">Why BookMyGuard is different</h3>
   <p class="section-sub reveal">Built on the standards the market has been missing.</p>
@@ -516,7 +748,7 @@
   </div>
 </section>
 
-<!-- FINAL CTA -->
+<!-- ================= FINAL CTA ================= -->
 <section class="final-cta">
   <h3 class="reveal">Ready to book verified security?</h3>
   <p class="reveal">Sign up in under a minute. Book your first service with a PSARA-verified agency.</p>
@@ -524,16 +756,28 @@
 </section>
 
 <footer class="landing-footer">
-  <div>BookMyGuard — Your safety. Our priority.</div>
+  <div>BookMyGuard — Your Safety. Our Priority.</div>
   <div class="muted" style="margin-top:6px">PSARA-verified marketplace · Draft pilot · Not legal advice</div>
 </footer>
 
-<!-- AUTH MODAL (Username + Password only, role inferred by backend) -->
+<!-- ================= AUTH MODAL ================= -->
 <div id="authModal" class="modal-overlay hidden">
   <div class="modal-card">
     <button class="modal-close" id="closeAuth">×</button>
-    <h2 class="auth-title" id="authTitle">Welcome back</h2>
-    <p class="auth-sub" id="authSub">Log in to continue.</p>
+
+    <div class="auth-head">
+      <div class="auth-logo">
+        <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+          <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+          <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="auth-title" id="authTitle">Welcome back</h2>
+        <p class="auth-sub" id="authSub">Log in to continue.</p>
+      </div>
+    </div>
 
     <label>Username / Email</label>
     <input id="username" type="text" placeholder="you@example.com" autocomplete="username">
@@ -572,7 +816,19 @@
 
   let authMode = 'login';
 
-  // ---------- REVEAL ON SCROLL ----------
+  // ---------- SPLASH INTRO ----------
+  function runSplash() {
+    const splash = $('splash');
+    const seen = sessionStorage.getItem('bmg_splash_seen');
+    const delay = seen ? 350 : 1650;
+    setTimeout(() => {
+      splash.classList.add('done');
+      sessionStorage.setItem('bmg_splash_seen', '1');
+      setTimeout(() => splash.remove(), 900);
+    }, delay);
+  }
+
+  // ---------- SCROLL REVEAL ----------
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(e => {
       if (e.isIntersecting) {
@@ -581,9 +837,10 @@
       }
     });
   }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-  // ---------- ANIMATED COUNTERS (trust pills glow on hover already) ----------
+  function initReveal() {
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  }
 
   // ---------- AUTH ----------
   function openAuth(mode = 'login') {
@@ -610,18 +867,15 @@
     };
   });
 
-  // Service tiles: open auth if not logged in; otherwise route to customer
   document.querySelectorAll('.tile[data-service]').forEach(t => {
     t.onclick = () => {
       const existing = Object.keys(TOKEN_KEYS).find(r => localStorage.getItem(TOKEN_KEYS[r]));
-      if (existing === 'customer') window.location.href = '/customer.html';
-      else if (existing) window.location.href = ROLE_PAGES[existing];
+      if (existing) window.location.href = ROLE_PAGES[existing] || '/customer.html';
       else openAuth('register');
     };
   });
 
   $('closeAuth').onclick = () => $('authModal').classList.add('hidden');
-
   $('toggleAuth').onclick = () => openAuth(authMode === 'login' ? 'register' : 'login');
 
   $('submitAuth').onclick = async () => {
@@ -631,7 +885,7 @@
 
     const body = { email, password };
     if (authMode === 'register') {
-      body.role = 'customer'; // role inferred here; user never sees it
+      body.role = 'customer';
       body.phone = $('phone').value || undefined;
     }
 
@@ -650,12 +904,15 @@
     window.location.href = ROLE_PAGES[actualRole] || '/customer.html';
   };
 
-  // Enter key submits auth
   ['username', 'password', 'phone'].forEach(id => {
     $(id).addEventListener('keydown', e => {
       if (e.key === 'Enter') $('submitAuth').click();
     });
   });
+
+  // ---------- BOOT ----------
+  runSplash();
+  initReveal();
 </script>
 </body>
 </html>
