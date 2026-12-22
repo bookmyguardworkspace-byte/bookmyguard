@@ -3,29 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BookMyGuard — Agency</title>
+  <title>BookMyGuard — Agency Portal</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <header>
-  <h1>Agency Dashboard</h1>
-  <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+  <h1>Agency Portal</h1>
+  <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
 </header>
 <div class="container">
   <div id="loginBox" class="card">
-    <h2>Login</h2>
+    <h2>Agency Login</h2>
     <input id="email" placeholder="Email">
     <input id="password" type="password" placeholder="Password">
-    <button class="btn" id="loginBtn">Login</button>
+    <button class="btn btn-block" id="loginBtn">Login</button>
     <p class="error" id="err"></p>
   </div>
+
+  <div id="onboardBox" class="card hidden">
+    <h2>PSARA Agency Onboarding</h2>
+    <p class="muted">Complete your licence details to receive booking requests.</p>
+    <label>Agency Name</label><input id="agencyName">
+    <label>PSARA Licence Number</label><input id="psaraLicence">
+    <label>Issuing Authority</label><input id="issuingAuthority" placeholder="e.g. Karnataka Police">
+    <label>Permitted Territory</label><input id="territory" placeholder="e.g. Bengaluru Urban">
+    <label>Licence Valid Until</label><input id="validUntil" type="date">
+    <label>Service Categories (comma separated)</label>
+    <input id="categories" placeholder="event, personal, corporate, society">
+    <button class="btn btn-block" id="saveOnboard">Submit for Verification</button>
+    <p class="error" id="onboardErr"></p>
+  </div>
+
   <div id="mainBox" class="hidden">
+    <div id="verificationBanner" class="card"></div>
     <div class="card">
-      <h3>Requests</h3>
+      <h3>Incoming Requests</h3>
       <div id="requests"></div>
     </div>
     <div class="card">
       <h3>Guards</h3>
+      <div class="row" style="margin-bottom:12px">
+        <input id="guardName" placeholder="Guard name" style="margin:0;flex:1">
+        <input id="guardPhone" placeholder="Phone" style="margin:0;flex:1">
+        <button class="btn btn-sm" id="addGuardBtn">+ Add Guard</button>
+      </div>
       <div id="guards"></div>
     </div>
   </div>

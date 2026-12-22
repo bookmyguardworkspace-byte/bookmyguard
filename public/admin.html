@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BookMyGuard — Admin</title>
+  <title>BookMyGuard — Ops Control Room</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<header><h1>Ops Control Room</h1><button class="btn btn-secondary" id="logoutBtn">Logout</button></header>
+<header><h1>Ops Control Room</h1><button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button></header>
 <div class="container">
   <div id="loginBox" class="card">
     <h2>Admin Login</h2>
     <input id="email" placeholder="Email">
     <input id="password" type="password" placeholder="Password">
-    <button class="btn" id="loginBtn">Login</button>
+    <button class="btn btn-block" id="loginBtn">Login</button>
     <p class="error" id="err"></p>
   </div>
   <div id="mainBox" class="hidden">
-    <div class="card"><h3>Exceptions</h3><div id="exceptions"></div></div>
+    <div class="card"><h3>Exceptions Queue</h3><div id="exceptions"></div></div>
+    <div class="card"><h3>Agency Verification</h3><div id="agencies"></div></div>
     <div class="card"><h3>Audit Log</h3><div id="audit"></div></div>
   </div>
 </div>
