@@ -4,53 +4,1109 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BookMyGuard — Agency Portal</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --navy: #0D1117;
+      --navy-2: #161B22;
+      --navy-3: #1F2937;
+      --orange: #FF6A00;
+      --orange-2: #FF8A3D;
+      --orange-dark: #CC5500;
+      --text: #1A1A1A;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --warning: #D97706;
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --font: "Times New Roman", Times, Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: #06090F;
+      color: #fff;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= SPLASH ================= */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 50% 45%, #131A24 0%, #0D1117 55%, #05070A 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1), visibility 0.7s;
+    }
+    #splash.done { opacity: 0; transform: scale(1.05); visibility: hidden; pointer-events: none; }
+    .splash-icon-ring {
+      position: relative; width: 96px; height: 96px; border-radius: 24px;
+      background: linear-gradient(145deg, #111720, #080C12);
+      border: 1px solid rgba(255,106,0,0.38);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 18px 50px rgba(0,0,0,0.7), 0 0 40px rgba(255,106,0,0.28);
+      margin-bottom: 18px;
+      animation: splashPop 0.9s cubic-bezier(.2,.9,.3,1.15) both;
+    }
+    .splash-icon-ring::after {
+      content: ''; position: absolute; inset: -10px; border-radius: 30px;
+      border: 1px solid rgba(255,106,0,0.24); animation: ringPulse 2.2s ease-out infinite;
+    }
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.65) translateY(18px); filter: blur(8px); }
+      60% { opacity: 1; transform: scale(1.04) translateY(0); filter: blur(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+    }
+    @keyframes ringPulse {
+      0% { transform: scale(0.96); opacity: 0.75; }
+      70% { transform: scale(1.14); opacity: 0; }
+      100% { transform: scale(1.14); opacity: 0; }
+    }
+    .splash-wordmark { font-size: 30px; color: #fff; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .splash-wordmark span { color: var(--orange); }
+    .splash-tagline { font-size: 11px; letter-spacing: 0.22em; color: #D1D5DB; text-transform: uppercase; font-weight: 600; }
+    .splash-scanbar {
+      width: 180px; height: 3px; margin-top: 22px;
+      background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; position: relative;
+    }
+    .splash-scanbar::after {
+      content: ''; position: absolute; left: -40%; top: 0; bottom: 0; width: 40%;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+      animation: scanline 1.3s ease-in-out infinite;
+    }
+    @keyframes scanline { 0% { left: -40%; } 100% { left: 105%; } }
+
+    /* ================= ORBS ================= */
+    .bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.4; animation: floatOrb 18s ease-in-out infinite; }
+    .orb-1 { width: 460px; height: 460px; background: #FF6A00; top: -130px; left: -110px; }
+    .orb-2 { width: 400px; height: 400px; background: #1D4ED8; bottom: -130px; right: -100px; animation-delay: -6s; }
+    .orb-3 { width: 340px; height: 340px; background: #FF8A3D; top: 45%; left: 55%; animation-delay: -12s; opacity: 0.2; }
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33% { transform: translate(38px,-48px) scale(1.07); }
+      66% { transform: translate(-28px,38px) scale(0.94); }
+    }
+
+    /* ================= REVEAL ================= */
+    .reveal {
+      opacity: 0; transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky; top: 0; z-index: 200;
+      padding: 12px 22px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(13,17,23,0.66);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--glass-border);
+      animation: slideDown 0.6s cubic-bezier(.2,.7,.2,1);
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(145deg, #141B25, #0B1017);
+      border: 1px solid rgba(255,106,0,0.42);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(255,106,0,0.3);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(255,106,0,0.3); }
+      50% { box-shadow: 0 0 26px rgba(255,106,0,0.7); }
+    }
+    .brand-text h1 { font-size: 17px; color: #fff; line-height: 1.1; }
+    .brand-text h1 span { color: var(--orange); }
+    .brand-text .tagline { color: #9CA3AF; font-size: 8.5px; letter-spacing: 0.17em; text-transform: uppercase; font-weight: 600; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--glass-border);
+      padding: 5px 11px; border-radius: 18px;
+      font-size: 11.5px; color: #D1D5DB;
+      max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #22C55E;
+      box-shadow: 0 0 8px #22C55E; animation: blinkDot 1.8s ease-in-out infinite;
+    }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      background: linear-gradient(135deg, var(--orange), var(--orange-2));
+      color: var(--navy); border: none;
+      padding: 9px 16px; border-radius: 9px; font-weight: 700;
+      cursor: pointer; font-size: 13px; font-family: var(--font);
+      transition: transform 0.15s ease, box-shadow 0.25s ease, opacity 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(255,106,0,0.32);
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,106,0,0.5); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-glass {
+      background: var(--glass-bg); color: #fff;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      box-shadow: none;
+    }
+    .btn-glass:hover { background: rgba(255,255,255,0.15); }
+    .btn-secondary { background: rgba(255,255,255,0.09); color: #fff; border: 1px solid var(--glass-border); box-shadow: none; }
+    .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 4px 14px rgba(220,38,38,0.36); }
+    .btn-success { background: var(--success); color: #fff; box-shadow: 0 4px 14px rgba(22,163,74,0.36); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+    .btn-lg { padding: 13px 22px; font-size: 14.5px; }
+    .btn-block { width: 100%; }
+
+    /* ================= LAYOUT ================= */
+    .shell { display: flex; max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      padding: 22px 14px;
+      border-right: 1px solid var(--glass-border);
+      min-height: calc(100vh - 61px);
+      position: sticky; top: 61px;
+      align-self: flex-start;
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .side-nav button {
+      display: flex; align-items: center; gap: 10px;
+      background: none; border: none; color: #9CA3AF;
+      font-family: var(--font); font-size: 13.5px; font-weight: 600;
+      padding: 10px 12px; border-radius: 10px; cursor: pointer;
+      text-align: left; transition: all 0.2s; width: 100%;
+      border-left: 3px solid transparent;
+    }
+    .side-nav button:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .side-nav button.active {
+      background: rgba(255,106,0,0.14);
+      color: var(--orange);
+      border-left-color: var(--orange);
+    }
+    .side-nav .badge-count {
+      margin-left: auto; background: rgba(255,106,0,0.2); color: var(--orange);
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 10px;
+    }
+
+    .content { flex: 1; padding: 22px; min-width: 0; }
+
+    /* ================= LOGIN ================= */
+    .login-wrap {
+      min-height: calc(100vh - 120px);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 1; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 430px;
+      background: rgba(255,255,255,0.96); color: var(--text);
+      border-radius: 18px; padding: 30px;
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,106,0,0.2);
+      animation: modalPop 0.4s cubic-bezier(.2,.9,.3,1.2);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .login-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .login-logo {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(145deg, #141B25, #0B1017);
+      border: 1px solid rgba(255,106,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(255,106,0,0.25);
+    }
+    .login-head h2 { font-size: 22px; margin-bottom: 2px; }
+    .login-head p { font-size: 12.5px; color: var(--muted); font-style: italic; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid #D1D5DB; border-radius: 9px;
+      font-size: 13.5px; margin-bottom: 12px; font-family: var(--font);
+      background: #fff; transition: border-color 0.2s, box-shadow 0.2s;
+      color: #1A1A1A;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,106,0,0.18);
+    }
+    label {
+      display: block; font-size: 10.5px; font-weight: 700;
+      color: var(--muted); margin-bottom: 4px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    .glass input, .glass select, .glass textarea {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+    }
+    .glass input::placeholder, .glass textarea::placeholder { color: #7B8493; }
+    .glass input:focus, .glass select:focus, .glass textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,106,0,0.2);
+      background: rgba(255,255,255,0.09);
+    }
+    .glass select option { color: #1A1A1A; background: #fff; }
+
+    /* ================= ONBOARDING ================= */
+    .onboard-card {
+      max-width: 620px; margin: 20px auto;
+      background: rgba(255,255,255,0.96); color: var(--text);
+      border-radius: 18px; padding: 28px;
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,106,0,0.2);
+      animation: modalPop 0.4s cubic-bezier(.2,.9,.3,1.2);
+    }
+    .onboard-card h2 { margin-bottom: 4px; }
+    .onboard-card .sub { font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ================= STATS ================= */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 11px; margin-bottom: 20px;
+    }
+    .stat {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border-radius: 13px; padding: 14px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .stat:hover { transform: translateY(-3px); border-color: rgba(255,106,0,0.42); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+    .stat .num { font-size: 24px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .stat .label { font-size: 10px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+    .stat.good { border-left: 4px solid var(--success); }
+    .stat.warn { border-left: 4px solid var(--warning); }
+    .stat.accent { border-left: 4px solid var(--orange); }
+    .stat.alert { border-left: 4px solid var(--danger); }
+
+    /* ================= GLASS / PANELS ================= */
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border-radius: 15px; padding: 18px;
+      margin-bottom: 16px;
+    }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .section-head h3 { font-size: 16.5px; }
+    .section-head p { font-size: 12.5px; color: #9CA3AF; margin-top: 2px; }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeInUp 0.4s ease both; }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .muted { color: #9CA3AF; font-size: 12.5px; }
+    .error { color: #FCA5A5; font-size: 12.5px; margin-top: 6px; min-height: 16px; }
+    .success { color: #86EFAC; font-size: 12.5px; margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    /* ================= BADGES ================= */
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 20px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .badge-verified, .badge-completed, .badge-confirmed, .badge-paid, .badge-available { background: #D1FAE5; color: #065F46; }
+    .badge-matching, .badge-requested, .badge-agency_accepted,
+    .badge-guard_assigned, .badge-in_progress, .badge-pending, .badge-on_duty { background: #DBEAFE; color: #1E40AF; }
+    .badge-cancelled, .badge-rejected, .badge-suspended, .badge-inactive,
+    .badge-matching_expired, .badge-guard_ack_timeout { background: #FEE2E2; color: #991B1B; }
+    .badge-sos { background: #FEE2E2; color: #7F1D1D; }
+
+    /* ================= ITEM CARDS ================= */
+    .item-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px; padding: 15px; margin-bottom: 11px;
+      transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+    }
+    .item-card:hover { transform: translateY(-2px); border-color: rgba(255,106,0,0.42); box-shadow: 0 10px 28px rgba(0,0,0,0.38); }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .item-top b { font-size: 14px; }
+    .item-meta { font-size: 12px; color: #A8B1BD; margin-top: 4px; }
+    .item-price { font-weight: 700; color: var(--orange); margin-top: 5px; font-size: 13.5px; }
+    .item-actions { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
+    .timer-chip {
+      display: inline-block; background: rgba(217,119,6,0.2); color: #FCD34D;
+      border: 1px solid rgba(217,119,6,0.4);
+      padding: 3px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    }
+    .timer-chip.expired { background: rgba(220,38,38,0.2); color: #FCA5A5; border-color: rgba(220,38,38,0.4); }
+
+    .money-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; margin-top: 9px; }
+    .money-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 9px; padding: 9px; text-align: center;
+    }
+    .money-box .lbl { font-size: 9.5px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; }
+    .money-box .val { font-size: 15px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    .empty-state {
+      text-align: center; padding: 38px 18px;
+      background: rgba(255,255,255,0.04); border: 1px dashed var(--glass-border);
+      border-radius: 14px;
+    }
+    .empty-state .empty-logo {
+      width: 58px; height: 58px; margin: 0 auto 12px;
+      border-radius: 15px; background: linear-gradient(145deg, #141B25, #0B1017);
+      border: 1px solid rgba(255,106,0,0.28);
+      display: flex; align-items: center; justify-content: center; opacity: 0.85;
+    }
+    .empty-state h4 { font-size: 15px; margin-bottom: 5px; }
+    .empty-state p { font-size: 12.5px; color: #9CA3AF; }
+
+    .blocked-banner {
+      background: rgba(217,119,6,0.15);
+      border: 1px solid rgba(217,119,6,0.42);
+      border-left: 4px solid var(--warning);
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .blocked-banner b { color: #FCD34D; }
+
+    /* ================= MODAL ================= */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(6,9,15,0.74);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 400; padding: 16px; animation: fadeIn 0.26s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      background: rgba(255,255,255,0.97); color: var(--text);
+      border-radius: 17px; padding: 24px;
+      width: 100%; max-width: 430px; position: relative;
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,106,0,0.2);
+      animation: modalPop 0.32s cubic-bezier(.2,.9,.3,1.2);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute; top: 11px; right: 14px;
+      background: none; border: none; font-size: 24px;
+      cursor: pointer; color: var(--muted); transition: color 0.2s, transform 0.2s;
+    }
+    .modal-close:hover { color: var(--danger); transform: rotate(90deg); }
+
+    /* ================= MOBILE BOTTOM BAR ================= */
+    .mobile-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 250;
+      display: none; justify-content: space-around; align-items: center;
+      background: rgba(13,17,23,0.92);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--glass-border);
+      padding: 6px 4px;
+    }
+    .mobile-bar button {
+      background: none; border: none; color: #9CA3AF;
+      font-family: var(--font); font-size: 10px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 8px; cursor: pointer; border-radius: 8px;
+    }
+    .mobile-bar button.active, .mobile-bar button:hover { color: var(--orange); }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .shell { display: block; }
+      .content { padding: 16px 14px 90px; }
+      .mobile-bar { display: flex; }
+      header { padding: 10px 14px; }
+      .brand-text .tagline { display: none; }
+      .user-chip { max-width: 130px; font-size: 10.5px; }
+      .section-head h3 { font-size: 15.5px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat .num { font-size: 20px; }
+      .money-row { grid-template-columns: 1fr; }
+      .modal-card, .login-card, .onboard-card { padding: 18px; }
+      .item-actions .btn { flex: 1; }
+      .btn { padding: 8px 12px; font-size: 12px; }
+    }
+  </style>
 </head>
 <body>
+
+<!-- ================= SPLASH ================= -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-icon-ring">
+    <svg width="52" height="52" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+      <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+      <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="splash-wordmark">BookMy<span>Guard</span></div>
+  <div class="splash-tagline">Agency Portal</div>
+  <div class="splash-scanbar"></div>
+</div>
+
+<!-- ================= ORBS ================= -->
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ================= HEADER ================= -->
 <header>
-  <h1>Agency Portal</h1>
-  <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+  <div class="brand">
+    <div class="brand-icon">
+      <svg width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+        <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+        <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>BookMy<span>Guard</span></h1>
+      <div class="tagline">Agency Portal</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="user-chip"><span class="live-dot"></span><span id="agencyEmail">—</span></div>
+    <button class="btn btn-glass btn-sm" id="refreshBtn">Refresh</button>
+    <button class="btn btn-glass btn-sm" id="logoutBtn">Logout</button>
+  </div>
 </header>
-<div class="container">
-  <div id="loginBox" class="card">
-    <h2>Agency Login</h2>
-    <input id="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Password">
-    <button class="btn btn-block" id="loginBtn">Login</button>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginBox" class="login-wrap">
+  <div class="login-card">
+    <div class="login-head">
+      <div class="login-logo">
+        <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+          <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+          <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h2>Agency Login</h2>
+        <p>Manage requests, guards, and payouts.</p>
+      </div>
+    </div>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="agency@bookmyguard.in" autocomplete="username">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn btn-block btn-lg" id="loginBtn">Login</button>
     <p class="error" id="err"></p>
   </div>
+</div>
 
-  <div id="onboardBox" class="card hidden">
+<!-- ================= ONBOARDING ================= -->
+<div id="onboardBox" class="hidden">
+  <div class="onboard-card">
     <h2>PSARA Agency Onboarding</h2>
-    <p class="muted">Complete your licence details to receive booking requests.</p>
-    <label>Agency Name</label><input id="agencyName">
-    <label>PSARA Licence Number</label><input id="psaraLicence">
-    <label>Issuing Authority</label><input id="issuingAuthority" placeholder="e.g. Karnataka Police">
-    <label>Permitted Territory</label><input id="territory" placeholder="e.g. Bengaluru Urban">
-    <label>Licence Valid Until</label><input id="validUntil" type="date">
+    <p class="sub">Complete your licence details to receive booking requests. Admin verifies before requests flow.</p>
+    <label>Agency Name</label>
+    <input id="agencyName" placeholder="SecureX Security Agency">
+    <div class="grid-2">
+      <div>
+        <label>PSARA Licence Number</label>
+        <input id="psaraLicence" placeholder="PSARA/KA/2026/001234">
+      </div>
+      <div>
+        <label>Issuing Authority</label>
+        <input id="issuingAuthority" placeholder="Karnataka Police">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>Permitted Territory</label>
+        <input id="territory" placeholder="Bengaluru Urban">
+      </div>
+      <div>
+        <label>Licence Valid Until</label>
+        <input id="validUntil" type="date">
+      </div>
+    </div>
     <label>Service Categories (comma separated)</label>
-    <input id="categories" placeholder="event, personal, corporate, society">
-    <button class="btn btn-block" id="saveOnboard">Submit for Verification</button>
+    <input id="categories" placeholder="event, personal, corporate, society, instant">
+    <label>Coverage Areas (comma separated)</label>
+    <input id="coverageAreas" placeholder="Bengaluru Urban, Bengaluru Rural">
+    <button class="btn btn-block btn-lg" id="saveOnboard">Submit for Verification</button>
     <p class="error" id="onboardErr"></p>
   </div>
+</div>
 
-  <div id="mainBox" class="hidden">
-    <div id="verificationBanner" class="card"></div>
-    <div class="card">
-      <h3>Incoming Requests</h3>
-      <div id="requests"></div>
+<!-- ================= MAIN SHELL ================= -->
+<div id="mainShell" class="shell hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <nav class="side-nav">
+      <button data-panel="requests" class="active">📥 Requests <span class="badge-count" id="navReqCount">0</span></button>
+      <button data-panel="board">📅 Today's Board</button>
+      <button data-panel="guards">🛡 Guard Roster</button>
+      <button data-panel="money">💰 Statements</button>
+      <button data-panel="scorecard">⭐ Scorecard</button>
+    </nav>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- BLOCKED BANNER -->
+    <div id="blockedBanner" class="blocked-banner hidden"></div>
+
+    <!-- AGENCY HEADER CARD -->
+    <div id="agencyHeader" class="glass" style="margin-bottom:16px"></div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat accent"><div class="num" id="statRequests">0</div><div class="label">Open requests</div></div>
+      <div class="stat good"><div class="num" id="statActive">0</div><div class="label">Active jobs</div></div>
+      <div class="stat"><div class="num" id="statGuards">0</div><div class="label">Guards</div></div>
+      <div class="stat"><div class="num" id="statPayable">₹0</div><div class="label">Agency payable</div></div>
     </div>
-    <div class="card">
-      <h3>Guards</h3>
-      <div class="row" style="margin-bottom:12px">
-        <input id="guardName" placeholder="Guard name" style="margin:0;flex:1">
-        <input id="guardPhone" placeholder="Phone" style="margin:0;flex:1">
-        <button class="btn btn-sm" id="addGuardBtn">+ Add Guard</button>
+
+    <!-- REQUESTS -->
+    <div class="panel active" data-panel="requests">
+      <div class="glass">
+        <div class="section-head">
+          <div><h3>Incoming Requests</h3><p>Accept or decline within the matching window. First accept wins.</p></div>
+          <button class="btn btn-glass btn-sm" onclick="loadAll()">Reload</button>
+        </div>
+        <div id="requestsList"></div>
       </div>
-      <div id="guards"></div>
     </div>
+
+    <!-- TODAY'S BOARD -->
+    <div class="panel" data-panel="board">
+      <div class="glass">
+        <div class="section-head"><div><h3>Today's Board</h3><p>Accepted and assigned jobs. Assign or replace guards here.</p></div></div>
+        <div id="boardList"></div>
+      </div>
+    </div>
+
+    <!-- GUARDS -->
+    <div class="panel" data-panel="guards">
+      <div class="glass">
+        <div class="section-head">
+          <div><h3>Guard Roster</h3><p>Add guards, view status. On-duty guards cannot be assigned to new jobs.</p></div>
+          <button class="btn btn-sm" onclick="openAddGuard()">+ Add Guard</button>
+        </div>
+        <div id="guardsList"></div>
+      </div>
+    </div>
+
+    <!-- MONEY -->
+    <div class="panel" data-panel="money">
+      <div class="glass">
+        <div class="section-head"><div><h3>Statements</h3><p>Per-booking statement: gross, BMG fee, agency payable. Raise dispute within 48h.</p></div></div>
+        <div id="moneyList"></div>
+      </div>
+    </div>
+
+    <!-- SCORECARD -->
+    <div class="panel" data-panel="scorecard">
+      <div class="glass">
+        <div class="section-head"><div><h3>Agency Scorecard</h3><p>Visible to you so you can improve. Derived from booking events.</p></div></div>
+        <div id="scorecardBox"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ================= MOBILE BOTTOM BAR ================= -->
+<div id="mobileBar" class="mobile-bar hidden">
+  <button data-panel="requests" class="active">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="M4 8l8 5 8-5"/></svg>
+    Requests
+  </button>
+  <button data-panel="board">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+    Board
+  </button>
+  <button data-panel="guards">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/></svg>
+    Guards
+  </button>
+  <button data-panel="money">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg>
+    Money
+  </button>
+  <button data-panel="scorecard">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg>
+    Score
+  </button>
+</div>
+
+<!-- ================= ASSIGN GUARD MODAL ================= -->
+<div id="assignModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeAssign">×</button>
+    <h2>Assign Guard</h2>
+    <p class="muted" id="assignInfo" style="margin-bottom:10px"></p>
+    <label>Select available guard</label>
+    <select id="assignGuardSelect"></select>
+    <button class="btn btn-block" id="submitAssign">Assign Guard</button>
+    <p class="error" id="assignError"></p>
   </div>
 </div>
-<script src="/js/agency.js"></script>
+
+<!-- ================= REPLACE GUARD MODAL ================= -->
+<div id="replaceModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeReplace">×</button>
+    <h2>Replace Guard</h2>
+    <p class="muted" id="replaceInfo" style="margin-bottom:10px"></p>
+    <label>New guard</label>
+    <select id="replaceGuardSelect"></select>
+    <label>Reason (required)</label>
+    <textarea id="replaceReason" rows="2" placeholder="e.g. original guard unavailable"></textarea>
+    <button class="btn btn-block" id="submitReplace">Replace Guard</button>
+    <p class="error" id="replaceError"></p>
+  </div>
+</div>
+
+<!-- ================= ADD GUARD MODAL ================= -->
+<div id="addGuardModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeAddGuard">×</button>
+    <h2>Add Guard</h2>
+    <p class="muted" style="margin-bottom:10px">Guards belong to your agency. You pay them; BMG does not.</p>
+    <label>Guard name</label>
+    <input id="newGuardName" placeholder="Ravi Kumar">
+    <label>Phone</label>
+    <input id="newGuardPhone" placeholder="+91...">
+    <label>Skills (comma separated)</label>
+    <input id="newGuardSkills" placeholder="event, personal, corporate">
+    <button class="btn btn-block" id="submitAddGuard">Add Guard</button>
+    <p class="error" id="addGuardError"></p>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let token = localStorage.getItem('bmg_agency_token');
+  const headers = () => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` });
+
+  let agency = null;
+  let allRequests = [];
+  let allBookings = [];
+  let allGuards = [];
+
+  // ---------- SPLASH ----------
+  function runSplash() {
+    const splash = $('splash');
+    const seen = sessionStorage.getItem('bmg_agency_splash');
+    const delay = seen ? 250 : 1400;
+    setTimeout(() => {
+      splash.classList.add('done');
+      sessionStorage.setItem('bmg_agency_splash', '1');
+      setTimeout(() => splash.remove(), 800);
+    }, delay);
+  }
+
+  // ---------- REVEAL ----------
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+
+  // ---------- LOGIN ----------
+  $('loginBtn').onclick = async () => {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('email').value, password: $('password').value })
+    });
+    const data = await res.json();
+    if (!res.ok) { $('err').textContent = data.error; return; }
+    if (data.user.role !== 'agency') { $('err').textContent = 'Not an agency account'; return; }
+    token = data.token;
+    localStorage.setItem('bmg_agency_token', token);
+    localStorage.setItem('bmg_agency_email', data.user.email);
+    boot();
+  };
+  ['email', 'password'].forEach(id => $(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('loginBtn').click();
+  }));
+
+  $('logoutBtn').onclick = () => {
+    localStorage.removeItem('bmg_agency_token');
+    localStorage.removeItem('bmg_agency_email');
+    window.location.href = '/';
+  };
+
+  $('refreshBtn').onclick = () => loadAll();
+
+  // ---------- PANELS ----------
+  function activatePanel(name) {
+    document.querySelectorAll('.side-nav button[data-panel]').forEach(x => x.classList.toggle('active', x.dataset.panel === name));
+    document.querySelectorAll('.mobile-bar button').forEach(x => x.classList.toggle('active', x.dataset.panel === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.dataset.panel === name));
+  }
+  document.querySelectorAll('.side-nav button[data-panel], .mobile-bar button[data-panel]').forEach(b => {
+    b.onclick = () => activatePanel(b.dataset.panel);
+  });
+
+  // ---------- BOOT ----------
+  async function boot() {
+    if (!token) return;
+    $('loginBox').classList.add('hidden');
+    $('agencyEmail').textContent = localStorage.getItem('bmg_agency_email') || 'agency';
+
+    // Load agency profile
+    const meRes = await fetch('/api/agencies/me', { headers: headers() });
+    agency = meRes.ok ? await meRes.json() : null;
+
+    if (!agency) {
+      $('onboardBox').classList.remove('hidden');
+      return;
+    }
+
+    $('mainShell').classList.remove('hidden');
+    $('mobileBar').classList.remove('hidden');
+    renderAgencyHeader();
+    loadAll();
+    setInterval(loadAll, 30000);
+  }
+
+  // ---------- ONBOARDING ----------
+  $('saveOnboard').onclick = async () => {
+    const body = {
+      name: $('agencyName').value.trim(),
+      psara_licence_number: $('psaraLicence').value.trim(),
+      issuing_authority: $('issuingAuthority').value.trim(),
+      permitted_territory: $('territory').value.trim(),
+      licence_valid_until: $('validUntil').value || null,
+      service_categories: $('categories').value.split(',').map(s => s.trim()).filter(Boolean),
+      coverage_areas: $('coverageAreas').value.split(',').map(s => s.trim()).filter(Boolean)
+    };
+    if (!body.name || !body.psara_licence_number) {
+      $('onboardErr').textContent = 'Agency name and PSARA licence are required';
+      return;
+    }
+    const res = await fetch('/api/agencies/onboard', { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) { $('onboardErr').textContent = data.error || 'Failed'; return; }
+    agency = data;
+    $('onboardBox').classList.add('hidden');
+    $('mainShell').classList.remove('hidden');
+    $('mobileBar').classList.remove('hidden');
+    renderAgencyHeader();
+    loadAll();
+  };
+
+  // ---------- AGENCY HEADER ----------
+  function renderAgencyHeader() {
+    if (!agency) return;
+    const licenceExpired = agency.licence_valid_until && new Date(agency.licence_valid_until) < new Date();
+    $('agencyHeader').innerHTML = `
+      <div class="item-top">
+        <b>${agency.name}</b>
+        <span class="badge badge-${agency.status}">${agency.status}</span>
+      </div>
+      <p class="item-meta">PSARA: ${agency.psara_licence_number || '—'} · Issued by: ${agency.issuing_authority || '—'}</p>
+      <p class="item-meta">Territory: ${agency.permitted_territory || '—'} · Valid until: ${agency.licence_valid_until || '—'}</p>
+      <p class="item-meta">Categories: ${(agency.service_categories || []).join(', ') || '—'}</p>
+      <p class="item-meta">Coverage: ${(agency.coverage_areas || []).join(', ') || '—'}</p>
+      ${agency.rejection_reason ? `<p class="error">Rejection reason: ${agency.rejection_reason}</p>` : ''}
+    `;
+
+    const banner = $('blockedBanner');
+    if (agency.status !== 'verified') {
+      banner.classList.remove('hidden');
+      banner.innerHTML = `<b>Requests blocked:</b> agency is ${agency.status}. Admin verification is required before you receive requests.`;
+    } else if (licenceExpired) {
+      banner.classList.remove('hidden');
+      banner.innerHTML = `<b>Requests blocked:</b> PSARA licence expired on ${agency.licence_valid_until}. Renew and update.`;
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  // ---------- LOAD ALL ----------
+  async function loadAll() {
+    if (!agency) return;
+    await Promise.all([loadRequests(), loadBoard(), loadGuards(), loadMoney(), loadScorecard()]);
+  }
+
+  // ---------- REQUESTS ----------
+  async function loadRequests() {
+    const res = await fetch('/api/agencies/requests', { headers: headers() });
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (data.blocked) {
+      $('requestsList').innerHTML = `<div class="blocked-banner"><b>Blocked:</b> ${data.reason}</div>`;
+      $('statRequests').textContent = '0';
+      $('navReqCount').textContent = '0';
+      return;
+    }
+
+    allRequests = data.requests || [];
+    $('statRequests').textContent = allRequests.length;
+    $('navReqCount').textContent = allRequests.length;
+
+    $('requestsList').innerHTML = allRequests.length ? allRequests.map(r => {
+      const created = new Date(r.created_at).getTime();
+      const elapsed = (Date.now() - created) / 60000;
+      const remaining = Math.max(0, 10 - elapsed);
+      const expired = remaining <= 0;
+      return `
+        <div class="item-card">
+          <div class="item-top">
+            <b>${r.booking_ref}</b>
+            <span class="badge badge-${r.status}">${r.status}</span>
+          </div>
+          <p class="item-meta">${r.service_type} · ${r.location}</p>
+          <p class="item-meta">${new Date(r.scheduled_at).toLocaleString()} · ${r.duration_hours}h · ${r.guard_count} guard(s)</p>
+          <p class="item-meta">Customer: ${r.customer_email || '—'}</p>
+          ${r.agency_payable ? `<p class="item-price">Agency payable: ₹${r.agency_payable} (after BMG fee ₹${r.bmg_fee})</p>` : ''}
+          <div class="item-actions">
+            <span class="timer-chip ${expired ? 'expired' : ''}">${expired ? 'Window expired' : `Respond within ~${Math.ceil(remaining)} min`}</span>
+            ${!expired ? `
+              <button class="btn btn-success btn-sm" onclick="acceptBooking(${r.id})">Accept</button>
+              <button class="btn btn-secondary btn-sm" onclick="openDecline(${r.id})">Decline</button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join('') : emptyState('No open requests', 'New requests will appear here when customers book.');
+  }
+
+  window.acceptBooking = async (id) => {
+    const res = await fetch(`/api/agencies/bookings/${id}/accept`, { method: 'POST', headers: headers() });
+    const data = await res.json();
+    if (res.ok) { loadAll(); activatePanel('board'); }
+    else alert(data.error || 'Failed to accept');
+  };
+
+  window.openDecline = async (id) => {
+    const reason = prompt('Reason for declining this request:');
+    if (!reason) return;
+    await fetch(`/api/agencies/bookings/${id}/decline`, {
+      method: 'POST', headers: headers(), body: JSON.stringify({ reason })
+    });
+    loadRequests();
+  };
+
+  // ---------- BOARD ----------
+  async function loadBoard() {
+    const res = await fetch('/api/bookings', { headers: headers() });
+    if (!res.ok) return;
+    allBookings = await res.json();
+    const active = allBookings.filter(b => ['agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status));
+    $('statActive').textContent = active.length;
+
+    $('boardList').innerHTML = active.length ? active.map(b => `
+      <div class="item-card">
+        <div class="item-top">
+          <b>${b.booking_ref}</b>
+          <span class="badge badge-${b.status}">${b.status.replace(/_/g,' ')}</span>
+        </div>
+        <p class="item-meta">${b.service_type} · ${b.location}</p>
+        <p class="item-meta">${new Date(b.scheduled_at).toLocaleString()} · ${b.duration_hours}h · ${b.guard_count} guard(s)</p>
+        ${b.guard_name ? `<p class="item-meta">Guard: <b>${b.guard_name}</b></p>` : `<p class="item-meta">No guard assigned yet</p>`}
+        ${b.price_total ? `<p class="item-price">Total: ₹${b.price_total} · BMG fee: ₹${b.bmg_fee} · Payable: ₹${b.agency_payable}</p>` : ''}
+        <div class="item-actions">
+          ${b.status === 'agency_accepted' ? `<button class="btn btn-sm" onclick="openAssign(${b.id})">Assign Guard</button>` : ''}
+          ${b.guard_id ? `<button class="btn btn-secondary btn-sm" onclick="openReplace(${b.id})">Replace Guard</button>` : ''}
+        </div>
+      </div>
+    `).join('') : emptyState('No active jobs', 'Accept a request to get started.');
+  }
+
+  // ---------- ASSIGN GUARD ----------
+  let assignBookingId = null;
+  window.openAssign = (id) => {
+    assignBookingId = id;
+    $('assignInfo').textContent = `Booking #${id}. Pick an available guard.`;
+    const available = allGuards.filter(g => g.status === 'available');
+    $('assignGuardSelect').innerHTML = available.length
+      ? available.map(g => `<option value="${g.id}">${g.name} — ${g.phone || 'no phone'}</option>`).join('')
+      : `<option value="">No available guards — add one first</option>`;
+    $('assignError').textContent = '';
+    $('assignModal').classList.remove('hidden');
+  };
+  $('closeAssign').onclick = () => $('assignModal').classList.add('hidden');
+  $('submitAssign').onclick = async () => {
+    const guard_id = $('assignGuardSelect').value;
+    if (!guard_id) { $('assignError').textContent = 'Pick a guard'; return; }
+    const res = await fetch(`/api/agencies/bookings/${assignBookingId}/assign`, {
+      method: 'POST', headers: headers(), body: JSON.stringify({ guard_id: parseInt(guard_id) })
+    });
+    const data = await res.json();
+    if (res.ok) { $('assignModal').classList.add('hidden'); loadAll(); }
+    else $('assignError').textContent = data.error || 'Failed';
+  };
+
+  // ---------- REPLACE GUARD ----------
+  let replaceBookingId = null;
+  window.openReplace = (id) => {
+    replaceBookingId = id;
+    $('replaceInfo').textContent = `Booking #${id}. Swap guard with a reason (history preserved).`;
+    const available = allGuards.filter(g => g.status === 'available');
+    $('replaceGuardSelect').innerHTML = available.length
+      ? available.map(g => `<option value="${g.id}">${g.name} — ${g.phone || 'no phone'}</option>`).join('')
+      : `<option value="">No available guards</option>`;
+    $('replaceReason').value = '';
+    $('replaceError').textContent = '';
+    $('replaceModal').classList.remove('hidden');
+  };
+  $('closeReplace').onclick = () => $('replaceModal').classList.add('hidden');
+  $('submitReplace').onclick = async () => {
+    const new_guard_id = $('replaceGuardSelect').value;
+    const reason = $('replaceReason').value.trim();
+    if (!new_guard_id) { $('replaceError').textContent = 'Pick a guard'; return; }
+    if (!reason) { $('replaceError').textContent = 'Reason is required'; return; }
+    const res = await fetch(`/api/agencies/bookings/${replaceBookingId}/replace`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({ new_guard_id: parseInt(new_guard_id), reason })
+    });
+    const data = await res.json();
+    if (res.ok) { $('replaceModal').classList.add('hidden'); loadAll(); }
+    else $('replaceError').textContent = data.error || 'Failed';
+  };
+
+  // ---------- GUARDS ----------
+  async function loadGuards() {
+    const res = await fetch('/api/agencies/guards', { headers: headers() });
+    if (!res.ok) return;
+    allGuards = await res.json();
+    $('statGuards').textContent = allGuards.length;
+
+    $('guardsList').innerHTML = allGuards.length ? allGuards.map(g => `
+      <div class="item-card">
+        <div class="item-top">
+          <b>${g.name}</b>
+          <span class="badge badge-${g.status}">${g.status}</span>
+        </div>
+        <p class="item-meta">Phone: ${g.phone || '—'} · Skills: ${(g.skills || []).join(', ') || '—'}</p>
+        <p class="item-meta">Guard #${g.id} · added ${new Date(g.created_at).toLocaleDateString()}</p>
+      </div>
+    `).join('') : emptyState('No guards yet', 'Add guards to assign to bookings.');
+  }
+
+  window.openAddGuard = () => {
+    $('newGuardName').value = '';
+    $('newGuardPhone').value = '';
+    $('newGuardSkills').value = '';
+    $('addGuardError').textContent = '';
+    $('addGuardModal').classList.remove('hidden');
+  };
+  $('closeAddGuard').onclick = () => $('addGuardModal').classList.add('hidden');
+  $('submitAddGuard').onclick = async () => {
+    const body = {
+      name: $('newGuardName').value.trim(),
+      phone: $('newGuardPhone').value.trim() || null,
+      skills: $('newGuardSkills').value.split(',').map(s => s.trim()).filter(Boolean)
+    };
+    if (!body.name) { $('addGuardError').textContent = 'Name required'; return; }
+    const res = await fetch('/api/agencies/guards', {
+      method: 'POST', headers: headers(), body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (res.ok) { $('addGuardModal').classList.add('hidden'); loadGuards(); }
+    else $('addGuardError').textContent = data.error || 'Failed';
+  };
+
+  // ---------- MONEY ----------
+  async function loadMoney() {
+    const res = await fetch('/api/bookings', { headers: headers() });
+    if (!res.ok) return;
+    const list = await res.json();
+    const completed = list.filter(b => b.status === 'completed');
+    const payable = completed.reduce((s, b) => s + (Number(b.agency_payable) || 0), 0);
+    $('statPayable').textContent = '₹' + payable.toLocaleString();
+
+    $('moneyList').innerHTML = completed.length ? completed.map(b => `
+      <div class="item-card">
+        <div class="item-top">
+          <b>${b.booking_ref}</b>
+          <span class="badge badge-paid">completed</span>
+        </div>
+        <p class="item-meta">${b.service_type} · ${b.location}</p>
+        <div class="money-row">
+          <div class="money-box"><div class="lbl">Gross</div><div class="val">₹${b.price_total || 0}</div></div>
+          <div class="money-box"><div class="lbl">BMG fee</div><div class="val">₹${b.bmg_fee || 0}</div></div>
+          <div class="money-box"><div class="lbl">Payable</div><div class="val">₹${b.agency_payable || 0}</div></div>
+        </div>
+      </div>
+    `).join('') : emptyState('No completed bookings yet', 'Statements appear after completed jobs.');
+  }
+
+  // ---------- SCORECARD ----------
+  async function loadScorecard() {
+    const res = await fetch('/api/bookings', { headers: headers() });
+    if (!res.ok) return;
+    const list = await res.json();
+    const total = list.length;
+    const completed = list.filter(b => b.status === 'completed').length;
+    const cancelled = list.filter(b => b.status === 'cancelled').length;
+    const replaced = list.filter(b => b.status === 'guard_ack_timeout').length;
+    const completionRate = total ? Math.round((completed / total) * 100) : 0;
+
+    $('scorecardBox').innerHTML = `
+      <div class="stats-grid" style="margin-bottom:0">
+        <div class="stat good"><div class="num">${completionRate}%</div><div class="label">Completion rate</div></div>
+        <div class="stat accent"><div class="num">${total}</div><div class="label">Total jobs</div></div>
+        <div class="stat warn"><div class="num">${cancelled}</div><div class="label">Cancellations</div></div>
+        <div class="stat alert"><div class="num">${replaced}</div><div class="label">Guard timeouts</div></div>
+      </div>
+      <p class="muted" style="margin-top:12px">Scorecard is visible to you so you can improve. Repeated misses may reduce ranking in matching.</p>
+    `;
+  }
+
+  // ---------- EMPTY STATE ----------
+  function emptyState(title, sub) {
+    return `
+      <div class="empty-state">
+        <div class="empty-logo">
+          <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+            <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+            <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h4>${title}</h4>
+        <p>${sub}</p>
+      </div>
+    `;
+  }
+
+  // ---------- START ----------
+  runSplash();
+  if (token) boot();
+</script>
+<script src="bmg-logo-mark.js"></script>
 </body>
 </html>
