@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookMyGuard — Agency</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+  <h1>Agency Dashboard</h1>
+  <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+</header>
+<div class="container">
+  <div id="loginBox" class="card">
+    <h2>Login</h2>
+    <input id="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+    <button class="btn" id="loginBtn">Login</button>
+    <p class="error" id="err"></p>
+  </div>
+  <div id="mainBox" class="hidden">
+    <div class="card">
+      <h3>Requests</h3>
+      <div id="requests"></div>
+    </div>
+    <div class="card">
+      <h3>Guards</h3>
+      <div id="guards"></div>
+    </div>
+  </div>
+</div>
+<script src="/js/agency.js"></script>
+</body>
+</html>

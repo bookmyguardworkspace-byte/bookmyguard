@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BookMyGuard — Security, when you need it</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>BookMyGuard</h1>
+    <div class="tagline">Security, when you need it</div>
+  </div>
+  <button class="btn btn-secondary" id="authBtn">Login</button>
+</header>
+
+<div class="container">
+  <!-- Auth section -->
+  <div id="authSection" class="card hidden">
+    <h2 id="authTitle">Login</h2>
+    <input id="email" type="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+    <input id="phone" type="tel" placeholder="Phone (register only)" class="hidden">
+    <button class="btn" id="submitAuth">Submit</button>
+    <p class="muted" style="margin-top:10px">
+      <a href="#" id="toggleAuth">Switch to Register</a>
+    </p>
+    <p class="error" id="authError"></p>
+  </div>
+
+  <!-- Customer home -->
+  <div id="homeSection">
+    <h2>What do you need?</h2>
+    <div class="service-tiles">
+      <div class="tile" data-service="event"><h3>Event Security</h3><p>Events, gatherings</p></div>
+      <div class="tile" data-service="personal"><h3>Personal Security</h3><p>Safe travel escort</p></div>
+      <div class="tile" data-service="corporate"><h3>Corporate</h3><p>Office, factory</p></div>
+      <div class="tile" data-service="society"><h3>Apartment / Society</h3><p>Gate, patrol</p></div>
+      <div class="tile" data-service="instant"><h3>Guard Right Now</h3><p>Quick deployment</p></div>
+    </div>
+
+    <div id="bookingForm" class="card hidden">
+      <h3 id="formTitle">Book</h3>
+      <label>Location</label>
+      <input id="location" placeholder="Address or landmark">
+      <label>Scheduled at</label>
+      <input id="scheduledAt" type="datetime-local">
+      <label>Duration (hours)</label>
+      <input id="duration" type="number" value="4" min="1">
+      <label>Guard count</label>
+      <input id="guardCount" type="number" value="1" min="1">
+      <button class="btn" id="submitBooking">Request Booking</button>
+      <p class="error" id="bookingError"></p>
+      <p class="success" id="bookingSuccess"></p>
+    </div>
+
+    <div id="bookingsList"></div>
+  </div>
+</div>
+
+<script src="/js/customer.js"></script>
+</body>
+</html>
