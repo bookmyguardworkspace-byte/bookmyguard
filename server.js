@@ -352,7 +352,8 @@ app.post('/api/agencies/bookings/:id/replace', auth, requireRole('agency'), asyn
 // ============================================================
 app.post('/api/bookings', auth, requireRole('customer'), async (req, res) => {
   try {
-    const { service_type, location, scheduled_at, duration_hours, guard_count } = req.body;
+    const { service_type, location, lat, lng, scheduled_at, duration_hours, guard_count, notes, guard_pref, destination } = req.body;
+// include lat, lng, notes, guard_pref, destination in INSERT columns
     if (!service_type || !location || !scheduled_at)
       return res.status(400).json({ error: 'Service, location and schedule required' });
 
