@@ -6,16 +6,16 @@ const mark=`<svg class="bmg-mark" viewBox="6 6 127 173" aria-hidden="true"><path
 
 document.head.insertAdjacentHTML('beforeend',`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap"><style>
 .brand-text h1,.splash-wordmark{font-family:Inter,Arial,sans-serif;font-weight:700;letter-spacing:-.025em}
-.brand-icon,.splash-icon-ring,.empty-state .empty-logo{background:#0D1520;border-color:transparent;box-shadow:none}
+.brand-icon,.splash-icon-ring,.login-logo,.empty-state .empty-logo{background:#0D1520;border-color:transparent;box-shadow:none}
 .brand-icon{animation:none}
 .empty-state .empty-logo{opacity:1}
-.brand-icon .bmg-mark{height:27px}.splash-icon-ring .bmg-mark{height:64px}.empty-state .empty-logo .bmg-mark{height:44px}
+.login-logo .bmg-mark{height:31px}.brand-icon .bmg-mark{height:27px}.splash-icon-ring .bmg-mark{height:64px}.empty-state .empty-logo .bmg-mark{height:44px}
 </style>`);
 
 /* The gradient lives outside the splash, so it survives when the splash is removed */
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="bmg-g" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="177"><stop stop-color="#FF8C00"/><stop offset=".55" stop-color="#FF6A00"/><stop offset="1" stop-color="#FF4A00"/></linearGradient></defs></svg>`);
 
-const apply=()=>document.querySelectorAll('.brand-icon,.splash-icon-ring,.empty-logo').forEach(el=>{
+const apply=()=>document.querySelectorAll('.brand-icon,.splash-icon-ring,.login-logo,.empty-logo').forEach(el=>{
   if(!el.querySelector('.bmg-mark')) el.innerHTML=mark;
 });
 apply();
