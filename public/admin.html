@@ -22,7 +22,6 @@
       --glass-border: rgba(255, 255, 255, 0.16);
       --font: "Times New Roman", Times, Georgia, serif;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
@@ -32,7 +31,6 @@
       line-height: 1.6;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 80px;
     }
 
     /* ================= SPLASH ================= */
@@ -94,51 +92,51 @@
 
     /* ================= REVEAL ================= */
     .reveal {
-      opacity: 0; transform: translateY(24px);
-      transition: opacity 0.75s cubic-bezier(.2,.7,.2,1), transform 0.75s cubic-bezier(.2,.7,.2,1);
+      opacity: 0; transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(.2,.7,.2,1), transform 0.7s cubic-bezier(.2,.7,.2,1);
     }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
     /* ================= HEADER ================= */
     header {
-      position: sticky; top: 0; z-index: 100;
-      padding: 12px 26px;
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(13,17,23,0.64);
+      position: sticky; top: 0; z-index: 200;
+      padding: 12px 22px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(13,17,23,0.66);
       backdrop-filter: blur(18px) saturate(160%);
       -webkit-backdrop-filter: blur(18px) saturate(160%);
       border-bottom: 1px solid var(--glass-border);
-      animation: slideDown 0.65s cubic-bezier(.2,.7,.2,1);
+      animation: slideDown 0.6s cubic-bezier(.2,.7,.2,1);
     }
     @keyframes slideDown {
       from { transform: translateY(-100%); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(145deg, #141B25, #0B1017);
       border: 1px solid rgba(255,106,0,0.42);
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 20px rgba(255,106,0,0.32);
+      box-shadow: 0 0 18px rgba(255,106,0,0.3);
       animation: pulseGlow 3s ease-in-out infinite;
     }
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 14px rgba(255,106,0,0.32); }
-      50% { box-shadow: 0 0 28px rgba(255,106,0,0.72); }
+      0%, 100% { box-shadow: 0 0 12px rgba(255,106,0,0.3); }
+      50% { box-shadow: 0 0 26px rgba(255,106,0,0.7); }
     }
-    .brand-text h1 { font-size: 18px; color: #fff; line-height: 1.1; }
+    .brand-text h1 { font-size: 17px; color: #fff; line-height: 1.1; }
     .brand-text h1 span { color: var(--orange); }
-    .brand-text .tagline { color: #9CA3AF; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; margin-top: 2px; }
+    .brand-text .tagline { color: #9CA3AF; font-size: 8.5px; letter-spacing: 0.17em; text-transform: uppercase; font-weight: 600; margin-top: 2px; }
 
-    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .user-chip {
-      display: inline-flex; align-items: center; gap: 7px;
+      display: inline-flex; align-items: center; gap: 6px;
       background: rgba(255,255,255,0.07);
       border: 1px solid var(--glass-border);
-      padding: 6px 12px; border-radius: 20px;
-      font-size: 12px; color: #D1D5DB;
-      max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      padding: 5px 11px; border-radius: 18px;
+      font-size: 11.5px; color: #D1D5DB;
+      max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .live-dot {
       width: 7px; height: 7px; border-radius: 50%; background: #22C55E;
@@ -153,14 +151,15 @@
     .btn {
       background: linear-gradient(135deg, var(--orange), var(--orange-2));
       color: var(--navy); border: none;
-      padding: 10px 18px; border-radius: 10px; font-weight: 700;
-      cursor: pointer; font-size: 13.5px; font-family: var(--font);
+      padding: 9px 16px; border-radius: 9px; font-weight: 700;
+      cursor: pointer; font-size: 13px; font-family: var(--font);
       transition: transform 0.15s ease, box-shadow 0.25s ease, opacity 0.2s;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       text-decoration: none;
-      box-shadow: 0 4px 16px rgba(255,106,0,0.34);
+      box-shadow: 0 4px 14px rgba(255,106,0,0.32);
+      white-space: nowrap;
     }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(255,106,0,0.55); }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,106,0,0.5); }
     .btn:active { transform: translateY(0) scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
@@ -170,16 +169,46 @@
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       box-shadow: none;
     }
-    .btn-glass:hover { background: rgba(255,255,255,0.15); box-shadow: 0 4px 18px rgba(255,255,255,0.08); }
-
-    .btn-secondary { background: var(--glass-bg); color: #fff; border: 1px solid var(--glass-border); box-shadow: none; }
-    .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 4px 14px rgba(220,38,38,0.4); }
-    .btn-sm { padding: 6px 11px; font-size: 12px; }
-    .btn-lg { padding: 14px 24px; font-size: 15px; }
+    .btn-glass:hover { background: rgba(255,255,255,0.15); }
+    .btn-secondary { background: rgba(255,255,255,0.09); color: #fff; border: 1px solid var(--glass-border); box-shadow: none; }
+    .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 4px 14px rgba(220,38,38,0.36); }
+    .btn-success { background: var(--success); color: #fff; box-shadow: 0 4px 14px rgba(22,163,74,0.36); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+    .btn-lg { padding: 13px 22px; font-size: 14.5px; }
     .btn-block { width: 100%; }
 
-    /* ================= CONTAINER ================= */
-    .container { max-width: 1200px; margin: 0 auto; padding: 22px 20px; position: relative; z-index: 1; }
+    /* ================= LAYOUT (Desktop sidebar + content) ================= */
+    .shell { display: flex; max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
+
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      padding: 22px 14px;
+      border-right: 1px solid var(--glass-border);
+      min-height: calc(100vh - 61px);
+      position: sticky; top: 61px;
+      align-self: flex-start;
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .side-nav button {
+      display: flex; align-items: center; gap: 10px;
+      background: none; border: none; color: #9CA3AF;
+      font-family: var(--font); font-size: 13.5px; font-weight: 600;
+      padding: 10px 12px; border-radius: 10px; cursor: pointer;
+      text-align: left; transition: all 0.2s; width: 100%;
+      border-left: 3px solid transparent;
+    }
+    .side-nav button:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .side-nav button.active {
+      background: rgba(255,106,0,0.14);
+      color: var(--orange);
+      border-left-color: var(--orange);
+    }
+    .side-nav .badge-count {
+      margin-left: auto; background: rgba(255,106,0,0.2); color: var(--orange);
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 10px;
+    }
+
+    .content { flex: 1; padding: 22px; min-width: 0; }
 
     /* ================= LOGIN ================= */
     .login-wrap {
@@ -189,8 +218,7 @@
     }
     .login-card {
       width: 100%; max-width: 430px;
-      background: rgba(255,255,255,0.96);
-      color: var(--text);
+      background: rgba(255,255,255,0.96); color: var(--text);
       border-radius: 18px; padding: 30px;
       border: 1px solid rgba(255,255,255,0.7);
       box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,106,0,0.2);
@@ -212,175 +240,160 @@
     .login-head p { font-size: 12.5px; color: var(--muted); font-style: italic; }
 
     input, select, textarea {
-      width: 100%; padding: 11px 13px;
-      border: 1px solid #D1D5DB; border-radius: 10px;
-      font-size: 14px; margin-bottom: 12px; font-family: var(--font);
+      width: 100%; padding: 10px 12px;
+      border: 1px solid #D1D5DB; border-radius: 9px;
+      font-size: 13.5px; margin-bottom: 12px; font-family: var(--font);
       background: #fff; transition: border-color 0.2s, box-shadow 0.2s;
+      color: #1A1A1A;
     }
     input:focus, select:focus, textarea:focus {
       outline: none; border-color: var(--orange);
       box-shadow: 0 0 0 3px rgba(255,106,0,0.18);
     }
     label {
-      display: block; font-size: 11px; font-weight: 700;
+      display: block; font-size: 10.5px; font-weight: 700;
       color: var(--muted); margin-bottom: 4px;
       text-transform: uppercase; letter-spacing: 0.05em;
     }
 
+    /* Dark-theme inputs inside glass panels */
+    .glass input, .glass select, .glass textarea {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+    }
+    .glass input::placeholder, .glass textarea::placeholder { color: #7B8493; }
+    .glass input:focus, .glass select:focus, .glass textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,106,0,0.2);
+      background: rgba(255,255,255,0.09);
+    }
+    .glass select option { color: #1A1A1A; background: #fff; }
+
     /* ================= STATS ================= */
     .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 12px; margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 11px; margin-bottom: 20px;
     }
     .stat {
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(16px) saturate(140%);
       -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border-radius: 14px; padding: 16px;
+      border-radius: 13px; padding: 14px;
       position: relative; overflow: hidden;
       transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
     }
     .stat:hover { transform: translateY(-3px); border-color: rgba(255,106,0,0.42); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
-    .stat .num { font-size: 26px; font-weight: 800; color: #fff; line-height: 1.1; }
-    .stat .label { font-size: 11px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+    .stat .num { font-size: 24px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .stat .label { font-size: 10px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
     .stat.alert { border-left: 4px solid var(--danger); }
     .stat.warn { border-left: 4px solid var(--warning); }
     .stat.good { border-left: 4px solid var(--success); }
     .stat.accent { border-left: 4px solid var(--orange); }
 
-    /* ================= TABS ================= */
-    .tab-bar {
-      display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap;
-      border-bottom: 1px solid var(--glass-border); padding-bottom: 2px;
-    }
-    .tab {
-      padding: 10px 16px; font-size: 14px; font-weight: 600;
-      color: #9CA3AF; cursor: pointer; border: none; background: none;
-      border-bottom: 2px solid transparent; margin-bottom: -2px;
-      font-family: var(--font); transition: color 0.25s, border-color 0.25s;
-    }
-    .tab:hover { color: #fff; }
-    .tab.active { color: #fff; border-bottom-color: var(--orange); }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeInUp 0.45s ease both; }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ================= GLASS CARDS ================= */
+    /* ================= GLASS / SECTIONS ================= */
     .glass {
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(16px) saturate(140%);
       -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border-radius: 16px; padding: 20px;
+      border-radius: 15px; padding: 18px;
+      margin-bottom: 16px;
       transition: transform 0.28s cubic-bezier(.2,.7,.2,1), border-color 0.28s, box-shadow 0.28s;
     }
     .glass-lift:hover { transform: translateY(-4px); box-shadow: 0 16px 38px rgba(0,0,0,0.45), 0 0 22px rgba(255,106,0,0.14); }
 
-    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
-    .section-head h2 { font-size: 22px; }
-    .section-head h3 { font-size: 17px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .section-head h2 { font-size: 21px; }
+    .section-head h3 { font-size: 16.5px; }
+    .section-head p { font-size: 12.5px; color: #9CA3AF; margin-top: 2px; }
 
-    .muted { color: #9CA3AF; font-size: 13px; }
-    .error { color: #FCA5A5; font-size: 13px; margin-top: 8px; min-height: 18px; }
-    .success { color: #86EFAC; font-size: 13px; margin-top: 8px; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeInUp 0.4s ease both; }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .muted { color: #9CA3AF; font-size: 12.5px; }
+    .error { color: #FCA5A5; font-size: 12.5px; margin-top: 6px; min-height: 16px; }
+    .success { color: #86EFAC; font-size: 12.5px; margin-top: 6px; }
     .hidden { display: none !important; }
 
     /* ================= BADGES ================= */
     .badge {
-      display: inline-block; padding: 3px 10px; border-radius: 20px;
-      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      display: inline-block; padding: 3px 9px; border-radius: 20px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      white-space: nowrap;
     }
-    .badge-verified, .badge-completed, .badge-confirmed, .badge-paid { background: #D1FAE5; color: #065F46; }
+    .badge-verified, .badge-completed, .badge-confirmed, .badge-paid, .badge-active { background: #D1FAE5; color: #065F46; }
     .badge-matching, .badge-requested, .badge-agency_accepted,
     .badge-guard_assigned, .badge-in_progress, .badge-pending { background: #DBEAFE; color: #1E40AF; }
-    .badge-cancelled, .badge-rejected, .badge-suspended,
+    .badge-cancelled, .badge-rejected, .badge-suspended, .badge-inactive,
     .badge-matching_expired, .badge-guard_ack_timeout { background: #FEE2E2; color: #991B1B; }
     .badge-sos { background: #FEE2E2; color: #7F1D1D; }
+    .badge-customer { background: #E0E7FF; color: #3730A3; }
+    .badge-agency { background: #FEF3C7; color: #92400E; }
+    .badge-guard { background: #DBEAFE; color: #1E40AF; }
+    .badge-admin { background: #FCE7F3; color: #9D174D; }
 
-    /* ================= EXCEPTIONS ================= */
+    /* ================= ITEM CARDS ================= */
+    .item-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px; padding: 15px; margin-bottom: 11px;
+      transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+    }
+    .item-card:hover { transform: translateY(-2px); border-color: rgba(255,106,0,0.42); box-shadow: 0 10px 28px rgba(0,0,0,0.38); }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .item-top b { font-size: 14px; }
+    .item-meta { font-size: 12px; color: #A8B1BD; margin-top: 4px; }
+    .item-price { font-weight: 700; color: var(--orange); margin-top: 5px; font-size: 13.5px; }
+    .item-actions { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+
     .exception-item {
       border-left: 4px solid var(--danger);
       background: rgba(220,38,38,0.12);
-      border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
-      backdrop-filter: blur(10px);
-      animation: fadeInUp 0.5s ease both;
+      border-radius: 11px; padding: 13px 14px; margin-bottom: 11px;
+      animation: fadeInUp 0.45s ease both;
     }
-    .exception-item.warn { border-left-color: var(--warning); background: rgba(217,119,6,0.14); }
-    .exception-item.info { border-left-color: var(--navy); background: rgba(255,255,255,0.06); }
-    .exception-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .exception-top b { font-size: 14.5px; }
-    .exception-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .exception-item.warn { border-left-color: var(--warning); background: rgba(217,119,6,0.13); }
+    .exception-item.info { border-left-color: #3B82F6; background: rgba(59,130,246,0.12); }
 
-    /* ================= BOOKING CARDS ================= */
-    .booking-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border-radius: 14px; padding: 18px; margin-bottom: 14px;
-      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
-    }
-    .booking-card:hover { transform: translateY(-3px); border-color: rgba(255,106,0,0.42); box-shadow: 0 12px 34px rgba(0,0,0,0.42); }
-    .booking-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .booking-ref { font-weight: 700; font-size: 15px; }
-    .booking-meta { font-size: 12.5px; color: #A8B1BD; margin-top: 5px; }
-    .booking-price { font-weight: 700; color: var(--orange); margin-top: 6px; font-size: 14.5px; }
-    .booking-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-bar input, .filter-bar select { margin: 0; flex: 1; min-width: 130px; }
 
-    .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .filter-bar input, .filter-bar select { margin: 0; flex: 1; min-width: 150px; }
-
-    /* ================= AGENCY / SETTLEMENT CARDS ================= */
-    .info-card {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border-radius: 14px; padding: 18px; margin-bottom: 14px;
-      transition: transform 0.25s, border-color 0.25s;
-    }
-    .info-card:hover { transform: translateY(-3px); border-color: rgba(255,106,0,0.42); }
-    .info-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .info-top b { font-size: 15px; }
-    .info-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-
-    .money-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .money-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; margin-top: 9px; }
     .money-box {
       background: rgba(255,255,255,0.05);
       border: 1px solid var(--glass-border);
-      border-radius: 10px; padding: 10px; text-align: center;
+      border-radius: 9px; padding: 9px; text-align: center;
     }
-    .money-box .lbl { font-size: 10px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; }
-    .money-box .val { font-size: 16px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .money-box .lbl { font-size: 9.5px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.05em; }
+    .money-box .val { font-size: 15px; font-weight: 800; color: #fff; margin-top: 2px; }
 
-    /* ================= AUDIT ================= */
     .audit-line {
-      font-size: 12.5px; padding: 8px 0; border-bottom: 1px solid var(--glass-border);
-      color: #B6BDC7; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline;
+      font-size: 12px; padding: 7px 0; border-bottom: 1px solid var(--glass-border);
+      color: #B6BDC7; display: flex; gap: 7px; flex-wrap: wrap; align-items: baseline;
     }
     .audit-line:last-child { border-bottom: none; }
     .audit-line b { color: #fff; }
-    .audit-time { font-size: 11px; color: #6B7280; }
+    .audit-time { font-size: 10.5px; color: #6B7280; }
 
-    /* ================= EMPTY STATE ================= */
     .empty-state {
-      text-align: center; padding: 42px 20px;
-      background: var(--glass-bg); border: 1px dashed var(--glass-border);
-      border-radius: 16px;
+      text-align: center; padding: 38px 18px;
+      background: rgba(255,255,255,0.04); border: 1px dashed var(--glass-border);
+      border-radius: 14px;
     }
     .empty-state .empty-logo {
-      width: 64px; height: 64px; margin: 0 auto 14px;
-      border-radius: 16px; background: linear-gradient(145deg, #141B25, #0B1017);
+      width: 58px; height: 58px; margin: 0 auto 12px;
+      border-radius: 15px; background: linear-gradient(145deg, #141B25, #0B1017);
       border: 1px solid rgba(255,106,0,0.28);
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0.85;
+      display: flex; align-items: center; justify-content: center; opacity: 0.85;
     }
-    .empty-state h4 { font-size: 16px; margin-bottom: 6px; }
-    .empty-state p { font-size: 13px; color: #9CA3AF; }
+    .empty-state h4 { font-size: 15px; margin-bottom: 5px; }
+    .empty-state p { font-size: 12.5px; color: #9CA3AF; }
 
     /* ================= MODAL ================= */
     .modal-overlay {
@@ -388,58 +401,60 @@
       background: rgba(6,9,15,0.74);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       display: flex; align-items: center; justify-content: center;
-      z-index: 300; padding: 18px; animation: fadeIn 0.28s ease;
+      z-index: 400; padding: 16px; animation: fadeIn 0.26s ease;
     }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     .modal-card {
-      background: rgba(255,255,255,0.96);
-      color: var(--text);
-      border-radius: 18px; padding: 26px;
-      width: 100%; max-width: 440px; position: relative;
+      background: rgba(255,255,255,0.97); color: var(--text);
+      border-radius: 17px; padding: 24px;
+      width: 100%; max-width: 430px; position: relative;
       border: 1px solid rgba(255,255,255,0.7);
       box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,106,0,0.2);
-      animation: modalPop 0.34s cubic-bezier(.2,.9,.3,1.2);
+      animation: modalPop 0.32s cubic-bezier(.2,.9,.3,1.2);
       max-height: 92vh; overflow-y: auto;
     }
     .modal-close {
-      position: absolute; top: 12px; right: 16px;
-      background: none; border: none; font-size: 25px;
+      position: absolute; top: 11px; right: 14px;
+      background: none; border: none; font-size: 24px;
       cursor: pointer; color: var(--muted); transition: color 0.2s, transform 0.2s;
     }
     .modal-close:hover { color: var(--danger); transform: rotate(90deg); }
 
-    /* ================= BOTTOM BAR (mobile) ================= */
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
-      display: none; justify-content: space-around;
-      background: rgba(13,17,23,0.88);
+    /* ================= MOBILE BOTTOM BAR ================= */
+    .mobile-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 250;
+      display: none; justify-content: space-around; align-items: center;
+      background: rgba(13,17,23,0.92);
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--glass-border);
-      padding: 8px 6px;
+      padding: 6px 4px;
     }
-    .bottom-bar button {
+    .mobile-bar button {
       background: none; border: none; color: #9CA3AF;
-      font-family: var(--font); font-size: 11.5px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 6px 10px; cursor: pointer;
+      font-family: var(--font); font-size: 10px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 8px; cursor: pointer; border-radius: 8px;
     }
-    .bottom-bar button.active, .bottom-bar button:hover { color: var(--orange); }
+    .mobile-bar button.active, .mobile-bar button:hover { color: var(--orange); }
 
-    /* ================= MOBILE ================= */
-    @media (max-width: 760px) {
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .shell { display: block; }
+      .content { padding: 16px 14px 90px; }
+      .mobile-bar { display: flex; }
       header { padding: 10px 14px; }
       .brand-text .tagline { display: none; }
-      .user-chip { max-width: 140px; font-size: 11px; }
-      .container { padding: 16px 14px; }
+      .user-chip { max-width: 120px; font-size: 10.5px; }
       .section-head h2 { font-size: 19px; }
-      .bottom-bar { display: flex; }
-      body { padding-bottom: 78px; }
-      .money-row { grid-template-columns: 1fr; }
     }
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .stats-grid { grid-template-columns: 1fr 1fr; }
-      .stat .num { font-size: 22px; }
-      .modal-card, .login-card { padding: 20px; }
+      .stat .num { font-size: 20px; }
+      .money-row { grid-template-columns: 1fr; }
+      .modal-card, .login-card { padding: 18px; }
+      .item-actions .btn { flex: 1; }
+      .btn { padding: 8px 12px; font-size: 12px; }
     }
   </style>
 </head>
@@ -470,7 +485,7 @@
 <header>
   <div class="brand">
     <div class="brand-icon">
-      <svg width="22" height="22" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
         <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
         <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
@@ -513,132 +528,178 @@
   </div>
 </div>
 
-<!-- ================= MAIN ================= -->
-<div id="mainBox" class="container hidden">
+<!-- ================= MAIN SHELL ================= -->
+<div id="mainShell" class="shell hidden">
 
-  <!-- STATS -->
-  <div class="stats-grid">
-    <div class="stat alert"><div class="num" id="statSos">0</div><div class="label">SOS (24h)</div></div>
-    <div class="stat warn"><div class="num" id="statStale">0</div><div class="label">Stale / Timed out</div></div>
-    <div class="stat warn"><div class="num" id="statPendingAgencies">0</div><div class="label">Agencies pending</div></div>
-    <div class="stat good"><div class="num" id="statActive">0</div><div class="label">Active bookings</div></div>
-    <div class="stat accent"><div class="num" id="statTotal">0</div><div class="label">Total bookings</div></div>
-    <div class="stat accent"><div class="num" id="statRevenue">₹0</div><div class="label">BMG fees (collected)</div></div>
-  </div>
+  <!-- SIDEBAR (desktop) -->
+  <aside class="sidebar">
+    <nav class="side-nav">
+      <button data-panel="exceptions" class="active">⚠ Exceptions <span class="badge-count" id="navExcCount">0</span></button>
+      <button data-panel="bookings">📋 Bookings</button>
+      <button data-panel="agencies">🏢 Agencies <span class="badge-count" id="navAgencyCount">0</span></button>
+      <button data-panel="users">👥 Users & Roles</button>
+      <button data-panel="guards">🛡 Guards</button>
+      <button data-panel="settlements">💰 Settlements</button>
+      <button data-panel="incidents">🚨 Incidents</button>
+      <button data-panel="map">📍 Ops Map</button>
+      <button data-panel="controls">⚙ Platform Controls</button>
+      <button data-panel="audit">📜 Audit Trail</button>
+    </nav>
+  </aside>
 
-  <!-- TABS -->
-  <div class="tab-bar">
-    <button class="tab active" data-tab="exceptions">Exceptions</button>
-    <button class="tab" data-tab="bookings">Bookings</button>
-    <button class="tab" data-tab="agencies">Agency Verification</button>
-    <button class="tab" data-tab="settlements">Settlements</button>
-    <button class="tab" data-tab="audit">Audit Trail</button>
-  </div>
+  <!-- CONTENT -->
+  <main class="content">
 
-  <!-- EXCEPTIONS -->
-  <div class="tab-content active" data-content="exceptions">
-    <div class="glass">
-      <div class="section-head">
-        <div>
-          <h3>Exceptions Queue</h3>
-          <p class="muted">Humans catch what automation cannot. Act here when timers expire or SOS fires.</p>
-        </div>
-        <button class="btn btn-glass btn-sm" onclick="loadAll()">Reload</button>
-      </div>
-      <div id="exceptionsList"></div>
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat alert"><div class="num" id="statSos">0</div><div class="label">SOS (24h)</div></div>
+      <div class="stat warn"><div class="num" id="statStale">0</div><div class="label">Stale / Timed out</div></div>
+      <div class="stat warn"><div class="num" id="statPendingAgencies">0</div><div class="label">Agencies pending</div></div>
+      <div class="stat good"><div class="num" id="statActive">0</div><div class="label">Active bookings</div></div>
+      <div class="stat accent"><div class="num" id="statTotal">0</div><div class="label">Total bookings</div></div>
+      <div class="stat accent"><div class="num" id="statRevenue">₹0</div><div class="label">BMG fees</div></div>
+      <div class="stat"><div class="num" id="statUsers">0</div><div class="label">Users</div></div>
+      <div class="stat"><div class="num" id="statGuards">0</div><div class="label">Guards</div></div>
     </div>
-  </div>
 
-  <!-- BOOKINGS -->
-  <div class="tab-content" data-content="bookings">
-    <div class="glass">
-      <div class="section-head">
-        <div>
-          <h3>All Bookings</h3>
-          <p class="muted">Search, filter, and override any booking with a recorded reason.</p>
+    <!-- EXCEPTIONS -->
+    <div class="panel active" data-panel="exceptions">
+      <div class="glass">
+        <div class="section-head">
+          <div><h3>Exceptions Queue</h3><p>Humans catch what automation cannot. Act here when timers expire or SOS fires.</p></div>
+          <button class="btn btn-glass btn-sm" onclick="loadAll()">Reload</button>
         </div>
+        <div id="exceptionsList"></div>
       </div>
-      <div class="filter-bar">
-        <input id="bookingSearch" placeholder="Search ref, location, customer email...">
-        <select id="bookingStatusFilter">
-          <option value="">All statuses</option>
-          <option value="matching">matching</option>
-          <option value="agency_accepted">agency_accepted</option>
-          <option value="guard_assigned">guard_assigned</option>
-          <option value="confirmed">confirmed</option>
-          <option value="in_progress">in_progress</option>
-          <option value="completed">completed</option>
-          <option value="cancelled">cancelled</option>
-          <option value="matching_expired">matching_expired</option>
-          <option value="guard_ack_timeout">guard_ack_timeout</option>
-        </select>
-      </div>
-      <div id="bookingsList"></div>
     </div>
-  </div>
 
-  <!-- AGENCIES -->
-  <div class="tab-content" data-content="agencies">
-    <div class="glass">
-      <div class="section-head">
-        <div>
-          <h3>Agency Verification</h3>
-          <p class="muted">Verify PSARA licence, territory, validity, and category before approval.</p>
+    <!-- BOOKINGS -->
+    <div class="panel" data-panel="bookings">
+      <div class="glass">
+        <div class="section-head"><div><h3>All Bookings</h3><p>Search, filter, and override any booking with a recorded reason.</p></div></div>
+        <div class="filter-bar">
+          <input id="bookingSearch" placeholder="Search ref, location, customer email...">
+          <select id="bookingStatusFilter">
+            <option value="">All statuses</option>
+            <option value="matching">matching</option>
+            <option value="agency_accepted">agency_accepted</option>
+            <option value="guard_assigned">guard_assigned</option>
+            <option value="confirmed">confirmed</option>
+            <option value="in_progress">in_progress</option>
+            <option value="completed">completed</option>
+            <option value="cancelled">cancelled</option>
+            <option value="matching_expired">matching_expired</option>
+            <option value="guard_ack_timeout">guard_ack_timeout</option>
+          </select>
         </div>
+        <div id="bookingsList"></div>
       </div>
-      <div id="agenciesList"></div>
     </div>
-  </div>
 
-  <!-- SETTLEMENTS -->
-  <div class="tab-content" data-content="settlements">
-    <div class="glass">
-      <div class="section-head">
-        <div>
-          <h3>Settlement Ledger</h3>
-          <p class="muted">Gross, BMG fee, agency payable per booking. Record manual payments during pilot.</p>
-        </div>
+    <!-- AGENCIES -->
+    <div class="panel" data-panel="agencies">
+      <div class="glass">
+        <div class="section-head"><div><h3>Agency Verification</h3><p>Verify PSARA licence, territory, validity, and category before approval.</p></div></div>
+        <div id="agenciesList"></div>
       </div>
-      <div id="settlementsList"></div>
     </div>
-  </div>
 
-  <!-- AUDIT -->
-  <div class="tab-content" data-content="audit">
-    <div class="glass">
-      <div class="section-head">
-        <div>
-          <h3>Audit Trail</h3>
-          <p class="muted">Immutable log of who did what, when. Server-side, append-only.</p>
+    <!-- USERS & ROLES (NEW CORE FEATURE) -->
+    <div class="panel" data-panel="users">
+      <div class="glass">
+        <div class="section-head">
+          <div><h3>Users & Role Management</h3><p>Assign or change any user's role. Every change is recorded in the audit trail with a reason.</p></div>
+          <button class="btn btn-sm" onclick="openCreateUser()">+ New User</button>
         </div>
-        <button class="btn btn-glass btn-sm" onclick="loadAudit()">Reload</button>
+        <div class="filter-bar">
+          <input id="userSearch" placeholder="Search email or phone...">
+          <select id="userRoleFilter">
+            <option value="">All roles</option>
+            <option value="customer">customer</option>
+            <option value="agency">agency</option>
+            <option value="guard">guard</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+        <div id="usersList"></div>
       </div>
-      <div id="auditList"></div>
     </div>
-  </div>
+
+    <!-- GUARDS -->
+    <div class="panel" data-panel="guards">
+      <div class="glass">
+        <div class="section-head"><div><h3>Guard Roster</h3><p>All guards across agencies with status. Admin can activate or deactivate a guard.</p></div></div>
+        <div id="guardsList"></div>
+      </div>
+    </div>
+
+    <!-- SETTLEMENTS -->
+    <div class="panel" data-panel="settlements">
+      <div class="glass">
+        <div class="section-head"><div><h3>Settlement Ledger</h3><p>Gross, BMG fee, agency payable per completed booking. Record manual payments during pilot.</p></div></div>
+        <div id="settlementsList"></div>
+      </div>
+    </div>
+
+    <!-- INCIDENTS -->
+    <div class="panel" data-panel="incidents">
+      <div class="glass">
+        <div class="section-head"><div><h3>Incidents & Support Cases</h3><p>Guard incident reports and SOS alerts in one queue. Resolve with a recorded outcome.</p></div></div>
+        <div id="incidentsList"></div>
+      </div>
+    </div>
+
+    <!-- OPS MAP -->
+    <div class="panel" data-panel="map">
+      <div class="glass">
+        <div class="section-head"><div><h3>Operations Map — Honest Board</h3><p>Permitted locations and active bookings with real last-update times. Never fake live motion.</p></div></div>
+        <div id="mapList"></div>
+      </div>
+    </div>
+
+    <!-- PLATFORM CONTROLS -->
+    <div class="panel" data-panel="controls">
+      <div class="glass">
+        <div class="section-head"><div><h3>Platform Controls</h3><p>Tune the pilot daily without code changes. Saved locally for now; API hook ready.</p></div></div>
+        <div id="controlsBox"></div>
+      </div>
+    </div>
+
+    <!-- AUDIT -->
+    <div class="panel" data-panel="audit">
+      <div class="glass">
+        <div class="section-head">
+          <div><h3>Audit Trail</h3><p>Immutable log of who did what, when. Server-side, append-only.</p></div>
+          <button class="btn btn-glass btn-sm" onclick="loadAudit()">Reload</button>
+        </div>
+        <div id="auditList"></div>
+      </div>
+    </div>
+
+  </main>
 </div>
 
-<!-- ================= BOTTOM BAR (mobile) ================= -->
-<div class="bottom-bar">
-  <button data-tab="exceptions" class="active">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.86l-7.5 13A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-3.14l-7.5-13a2 2 0 0 0-3.4 0z"/></svg>
-    Exceptions
+<!-- ================= MOBILE BOTTOM BAR ================= -->
+<div id="mobileBar" class="mobile-bar hidden">
+  <button data-panel="exceptions" class="active">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.86l-7.5 13A2 2 0 0 0 4.6 20h14.8a2 2 0 0 0 1.7-3.14l-7.5-13a2 2 0 0 0-3.4 0z"/></svg>
+    Exc
   </button>
-  <button data-tab="bookings">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    Bookings
+  <button data-panel="bookings">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    Book
   </button>
-  <button data-tab="agencies">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M15 9h.01M15 13h.01"/></svg>
-    Agencies
+  <button data-panel="users">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M16 8a3 3 0 1 1 0 6"/></svg>
+    Users
   </button>
-  <button data-tab="settlements">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg>
-    Money
+  <button data-panel="agencies">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M15 9h.01M15 13h.01"/></svg>
+    Agency
   </button>
-  <button data-tab="audit">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg>
-    Audit
+  <button data-panel="more" onclick="openMoreMenu()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    More
   </button>
 </div>
 
@@ -647,7 +708,7 @@
   <div class="modal-card">
     <button class="modal-close" id="closeOverride">×</button>
     <h2 id="overrideTitle">Manual Override</h2>
-    <p class="muted" id="overrideInfo"></p>
+    <p class="muted" id="overrideInfo" style="margin-bottom:10px"></p>
     <label>New status</label>
     <select id="overrideStatus">
       <option value="matching">matching</option>
@@ -670,7 +731,7 @@
   <div class="modal-card">
     <button class="modal-close" id="closeVerify">×</button>
     <h2 id="verifyTitle">Verify Agency</h2>
-    <p class="muted" id="verifyInfo"></p>
+    <p class="muted" id="verifyInfo" style="margin-bottom:10px"></p>
     <label>Status</label>
     <select id="verifyStatus">
       <option value="verified">verified</option>
@@ -684,6 +745,66 @@
   </div>
 </div>
 
+<!-- ================= ROLE CHANGE MODAL (NEW) ================= -->
+<div id="roleModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeRole">×</button>
+    <h2>Change User Role</h2>
+    <p class="muted" id="roleInfo" style="margin-bottom:10px"></p>
+    <label>New role</label>
+    <select id="roleSelect">
+      <option value="customer">customer</option>
+      <option value="agency">agency</option>
+      <option value="guard">guard</option>
+      <option value="admin">admin</option>
+    </select>
+    <label>Reason (required)</label>
+    <textarea id="roleReason" rows="2" placeholder="e.g. promoted to ops admin"></textarea>
+    <button class="btn btn-block" id="submitRole">Apply Role Change</button>
+    <p class="error" id="roleError"></p>
+  </div>
+</div>
+
+<!-- ================= CREATE USER MODAL (NEW) ================= -->
+<div id="createUserModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeCreateUser">×</button>
+    <h2>Create New User</h2>
+    <p class="muted" style="margin-bottom:10px">Admin can create users directly with any role.</p>
+    <label>Email</label>
+    <input id="cuEmail" type="email" placeholder="newuser@example.com">
+    <label>Password</label>
+    <input id="cuPassword" type="text" placeholder="Temporary password">
+    <label>Role</label>
+    <select id="cuRole">
+      <option value="customer">customer</option>
+      <option value="agency">agency</option>
+      <option value="guard">guard</option>
+      <option value="admin">admin</option>
+    </select>
+    <label>Phone (optional)</label>
+    <input id="cuPhone" type="tel" placeholder="+91...">
+    <button class="btn btn-block" id="submitCreateUser">Create User</button>
+    <p class="error" id="cuError"></p>
+  </div>
+</div>
+
+<!-- ================= MORE MENU MODAL (mobile) ================= -->
+<div id="moreModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeMore">×</button>
+    <h2>More Panels</h2>
+    <div class="side-nav" style="margin-top:8px">
+      <button data-panel="guards">🛡 Guards</button>
+      <button data-panel="settlements">💰 Settlements</button>
+      <button data-panel="incidents">🚨 Incidents</button>
+      <button data-panel="map">📍 Ops Map</button>
+      <button data-panel="controls">⚙ Platform Controls</button>
+      <button data-panel="audit">📜 Audit Trail</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const $ = id => document.getElementById(id);
   let token = localStorage.getItem('bmg_admin_token');
@@ -693,7 +814,7 @@
   function runSplash() {
     const splash = $('splash');
     const seen = sessionStorage.getItem('bmg_admin_splash');
-    const delay = seen ? 300 : 1500;
+    const delay = seen ? 250 : 1400;
     setTimeout(() => {
       splash.classList.add('done');
       sessionStorage.setItem('bmg_admin_splash', '1');
@@ -706,7 +827,7 @@
     entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.1 });
 
   // ---------- LOGIN ----------
   $('loginBtn').onclick = async () => {
@@ -719,6 +840,7 @@
     if (data.user.role !== 'admin') { $('err').textContent = 'Not an admin account'; return; }
     token = data.token;
     localStorage.setItem('bmg_admin_token', token);
+    localStorage.setItem('bmg_admin_email', data.user.email);
     $('adminEmail').textContent = data.user.email;
     boot();
   };
@@ -728,33 +850,62 @@
 
   $('logoutBtn').onclick = () => {
     localStorage.removeItem('bmg_admin_token');
-    location.reload();
+    localStorage.removeItem('bmg_admin_email');
+    window.location.href = '/';
   };
 
   $('refreshBtn').onclick = () => loadAll();
 
-  // ---------- TABS ----------
-  function activateTab(name) {
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
-    document.querySelectorAll('.bottom-bar button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
-    document.querySelectorAll('.tab-content').forEach(x => x.classList.toggle('active', x.dataset.content === name));
+  // ---------- PANELS ----------
+  function activatePanel(name) {
+    document.querySelectorAll('.side-nav button[data-panel]').forEach(x => x.classList.toggle('active', x.dataset.panel === name));
+    document.querySelectorAll('.mobile-bar button').forEach(x => x.classList.toggle('active', x.dataset.panel === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.dataset.panel === name));
+    $('moreModal').classList.add('hidden');
   }
-  document.querySelectorAll('.tab, .bottom-bar button').forEach(b => {
-    b.onclick = () => activateTab(b.dataset.tab);
+  document.querySelectorAll('[data-panel]').forEach(b => {
+    if (b.tagName === 'BUTTON') {
+      b.onclick = () => activatePanel(b.dataset.panel);
+    }
   });
+
+  window.openMoreMenu = () => $('moreModal').classList.remove('hidden');
+  $('closeMore').onclick = () => $('moreModal').classList.add('hidden');
 
   // ---------- BOOT ----------
   function boot() {
     if (!token) return;
     $('loginBox').classList.add('hidden');
-    $('mainBox').classList.remove('hidden');
-    $('adminEmail').textContent = 'admin';
+    $('mainShell').classList.remove('hidden');
+    $('mobileBar').classList.remove('hidden');
+    $('adminEmail').textContent = localStorage.getItem('bmg_admin_email') || 'admin';
     loadAll();
     setInterval(loadAll, 30000);
+    initControls();
   }
 
   async function loadAll() {
-    await Promise.all([loadExceptions(), loadBookings(), loadAgencies(), loadSettlements(), loadAudit()]);
+    await Promise.all([
+      loadExceptions(), loadBookings(), loadAgencies(),
+      loadUsers(), loadGuards(), loadSettlements(), loadIncidents(), loadMap(), loadAudit()
+    ]);
+  }
+
+  // ---------- EMPTY STATE ----------
+  function emptyState(title, sub) {
+    return `
+      <div class="empty-state">
+        <div class="empty-logo">
+          <svg width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+            <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+            <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h4>${title}</h4>
+        <p>${sub}</p>
+      </div>
+    `;
   }
 
   // ---------- EXCEPTIONS ----------
@@ -767,12 +918,9 @@
     (ex.sosEvents || []).forEach(s => {
       items.push(`
         <div class="exception-item">
-          <div class="exception-top">
-            <b>SOS ALERT — ${s.booking_ref}</b>
-            <span class="muted">${new Date(s.created_at).toLocaleString()}</span>
-          </div>
+          <div class="item-top"><b>SOS ALERT — ${s.booking_ref}</b><span class="muted">${new Date(s.created_at).toLocaleString()}</span></div>
           <p class="muted">Triggered by ${s.actor_role} (user ${s.actor_id}) at ${s.metadata?.lat || 'unknown'}, ${s.metadata?.lng || 'unknown'}</p>
-          <div class="exception-actions">
+          <div class="item-actions">
             <button class="btn btn-danger btn-sm" onclick="openOverride(${s.booking_id},'cancelled')">Cancel Booking</button>
             <button class="btn btn-secondary btn-sm" onclick="openOverride(${s.booking_id},'in_progress')">Mark In Progress</button>
           </div>
@@ -783,12 +931,9 @@
     (ex.staleMatching || []).forEach(b => {
       items.push(`
         <div class="exception-item warn">
-          <div class="exception-top">
-            <b>Stale matching — ${b.booking_ref}</b>
-            <span class="muted">${new Date(b.created_at).toLocaleString()}</span>
-          </div>
+          <div class="item-top"><b>Stale matching — ${b.booking_ref}</b><span class="muted">${new Date(b.created_at).toLocaleString()}</span></div>
           <p class="muted">${b.service_type} · ${b.location} · no agency accepted in 10 min</p>
-          <div class="exception-actions">
+          <div class="item-actions">
             <button class="btn btn-sm" onclick="openOverride(${b.id},'cancelled')">Cancel + Refund</button>
             <button class="btn btn-secondary btn-sm" onclick="openOverride(${b.id},'matching')">Retry Matching</button>
           </div>
@@ -799,12 +944,9 @@
     (ex.staleAssigned || []).forEach(b => {
       items.push(`
         <div class="exception-item warn">
-          <div class="exception-top">
-            <b>Guard ack timeout — ${b.booking_ref}</b>
-            <span class="muted">${new Date(b.updated_at).toLocaleString()}</span>
-          </div>
+          <div class="item-top"><b>Guard ack timeout — ${b.booking_ref}</b><span class="muted">${new Date(b.updated_at).toLocaleString()}</span></div>
           <p class="muted">${b.service_type} · ${b.location} · guard did not acknowledge in 2 min</p>
-          <div class="exception-actions">
+          <div class="item-actions">
             <button class="btn btn-sm" onclick="openOverride(${b.id},'matching')">Re-match Agency</button>
             <button class="btn btn-danger btn-sm" onclick="openOverride(${b.id},'cancelled')">Cancel</button>
           </div>
@@ -812,30 +954,14 @@
       `);
     });
 
-    $('exceptionsList').innerHTML = items.length
-      ? items.join('')
-      : emptyState('No exceptions right now', 'All bookings are progressing normally.');
+    $('exceptionsList').innerHTML = items.length ? items.join('') : emptyState('No exceptions right now', 'All bookings are progressing normally.');
+    const totalExc = (ex.sosEvents || []).length + (ex.staleMatching || []).length + (ex.staleAssigned || []).length;
     $('statSos').textContent = (ex.sosEvents || []).length;
     $('statStale').textContent = (ex.staleMatching || []).length + (ex.staleAssigned || []).length;
+    $('navExcCount').textContent = totalExc;
   }
 
-  function emptyState(title, sub) {
-    return `
-      <div class="empty-state">
-        <div class="empty-logo">
-          <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
-            <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
-            <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h4>${title}</h4>
-        <p>${sub}</p>
-      </div>
-    `;
-  }
-
-  // ---------- OVERRIDE MODAL ----------
+  // ---------- OVERRIDE ----------
   let overrideBookingId = null;
   window.openOverride = (id, defaultStatus) => {
     overrideBookingId = id;
@@ -853,12 +979,8 @@
       method: 'POST', headers: headers(),
       body: JSON.stringify({ status: $('overrideStatus').value, reason })
     });
-    if (res.ok) {
-      $('overrideModal').classList.add('hidden');
-      loadAll();
-    } else {
-      $('overrideError').textContent = 'Override failed';
-    }
+    if (res.ok) { $('overrideModal').classList.add('hidden'); loadAll(); }
+    else $('overrideError').textContent = 'Override failed';
   };
 
   // ---------- BOOKINGS ----------
@@ -885,19 +1007,19 @@
     );
 
     $('bookingsList').innerHTML = list.length ? list.map(b => `
-      <div class="booking-card">
-        <div class="booking-top">
-          <span class="booking-ref">${b.booking_ref}</span>
+      <div class="item-card">
+        <div class="item-top">
+          <span><b>${b.booking_ref}</b></span>
           <span class="badge badge-${b.status}">${b.status.replace(/_/g,' ')}</span>
         </div>
-        <p class="booking-meta">${b.service_type} · ${b.location}</p>
-        <p class="booking-meta">${new Date(b.scheduled_at).toLocaleString()} · ${b.duration_hours}h · ${b.guard_count} guard(s)</p>
-        ${b.customer_email ? `<p class="booking-meta">Customer: ${b.customer_email}</p>` : ''}
-        ${b.agency_name ? `<p class="booking-meta">Agency: ${b.agency_name}</p>` : ''}
-        ${b.guard_name ? `<p class="booking-meta">Guard: ${b.guard_name}</p>` : ''}
-        ${b.price_total ? `<p class="booking-price">Total: ₹${b.price_total} · BMG fee: ₹${b.bmg_fee} · Agency: ₹${b.agency_payable}</p>` : ''}
-        <div class="booking-actions">
-          <select onchange="openOverride(${b.id}, this.value); this.value=''" style="max-width:190px;margin:0">
+        <p class="item-meta">${b.service_type} · ${b.location}</p>
+        <p class="item-meta">${new Date(b.scheduled_at).toLocaleString()} · ${b.duration_hours}h · ${b.guard_count} guard(s)</p>
+        ${b.customer_email ? `<p class="item-meta">Customer: ${b.customer_email}</p>` : ''}
+        ${b.agency_name ? `<p class="item-meta">Agency: ${b.agency_name}</p>` : ''}
+        ${b.guard_name ? `<p class="item-meta">Guard: ${b.guard_name}</p>` : ''}
+        ${b.price_total ? `<p class="item-price">Total: ₹${b.price_total} · BMG fee: ₹${b.bmg_fee} · Agency: ₹${b.agency_payable}</p>` : ''}
+        <div class="item-actions">
+          <select onchange="openOverride(${b.id}, this.value); this.value=''" style="max-width:180px;margin:0">
             <option value="">Manual override →</option>
             <option value="matching">matching</option>
             <option value="agency_accepted">agency_accepted</option>
@@ -919,20 +1041,22 @@
     const res = await fetch('/api/admin/agencies', { headers: headers() });
     if (!res.ok) return;
     const list = await res.json();
-    $('statPendingAgencies').textContent = list.filter(a => a.status === 'pending').length;
+    const pending = list.filter(a => a.status === 'pending').length;
+    $('statPendingAgencies').textContent = pending;
+    $('navAgencyCount').textContent = pending;
 
     $('agenciesList').innerHTML = list.length ? list.map(a => `
-      <div class="info-card">
-        <div class="info-top">
+      <div class="item-card">
+        <div class="item-top">
           <b>${a.name}</b>
           <span class="badge badge-${a.status}">${a.status}</span>
         </div>
-        <p class="muted">PSARA: ${a.psara_licence_number || '—'} · Territory: ${a.permitted_territory || '—'}</p>
-        <p class="muted">Valid until: ${a.licence_valid_until || '—'} · Email: ${a.email}</p>
-        <p class="muted">Categories: ${(a.service_categories || []).join(', ') || '—'}</p>
-        ${a.rejection_reason ? `<p class="error" style="color:#FCA5A5">Rejected: ${a.rejection_reason}</p>` : ''}
-        <div class="info-actions">
-          ${a.status !== 'verified' ? `<button class="btn btn-sm" onclick="openVerify(${a.id},'verified')">Approve</button>` : ''}
+        <p class="item-meta">PSARA: ${a.psara_licence_number || '—'} · Territory: ${a.permitted_territory || '—'}</p>
+        <p class="item-meta">Valid until: ${a.licence_valid_until || '—'} · Email: ${a.email}</p>
+        <p class="item-meta">Categories: ${(a.service_categories || []).join(', ') || '—'}</p>
+        ${a.rejection_reason ? `<p class="error">Rejected: ${a.rejection_reason}</p>` : ''}
+        <div class="item-actions">
+          ${a.status !== 'verified' ? `<button class="btn btn-success btn-sm" onclick="openVerify(${a.id},'verified')">Approve</button>` : ''}
           ${a.status !== 'rejected' ? `<button class="btn btn-danger btn-sm" onclick="openVerify(${a.id},'rejected')">Reject</button>` : ''}
           ${a.status !== 'suspended' ? `<button class="btn btn-secondary btn-sm" onclick="openVerify(${a.id},'suspended')">Suspend</button>` : ''}
         </div>
@@ -961,13 +1085,123 @@
       method: 'POST', headers: headers(),
       body: JSON.stringify({ status, reason: reason || null })
     });
-    if (res.ok) {
-      $('verifyModal').classList.add('hidden');
-      loadAll();
-    } else {
-      $('verifyError').textContent = 'Failed';
-    }
+    if (res.ok) { $('verifyModal').classList.add('hidden'); loadAll(); }
+    else $('verifyError').textContent = 'Failed';
   };
+
+  // ---------- USERS & ROLES (NEW) ----------
+  let allUsers = [];
+  async function loadUsers() {
+    // Try admin users endpoint; fallback to graceful message if not yet added
+    let res = await fetch('/api/admin/users', { headers: headers() });
+    if (!res.ok) {
+      $('usersList').innerHTML = emptyState('Users API not enabled', 'Add GET /api/admin/users and POST /api/admin/users/:id/role to server.js to manage users.');
+      return;
+    }
+    allUsers = await res.json();
+    $('statUsers').textContent = allUsers.length;
+    renderUsers();
+  }
+
+  function renderUsers() {
+    const q = ($('userSearch').value || '').toLowerCase();
+    const rf = $('userRoleFilter').value;
+    const list = allUsers.filter(u =>
+      (!q || (u.email + ' ' + (u.phone || '')).toLowerCase().includes(q)) &&
+      (!rf || u.role === rf)
+    );
+
+    $('usersList').innerHTML = list.length ? list.map(u => `
+      <div class="item-card">
+        <div class="item-top">
+          <b>${u.email}</b>
+          <span class="badge badge-${u.role}">${u.role}</span>
+        </div>
+        <p class="item-meta">User #${u.id} · ${u.phone || 'no phone'} · joined ${new Date(u.created_at).toLocaleDateString()}</p>
+        <div class="item-actions">
+          <select onchange="openRoleChange(${u.id}, this.value); this.value=''" style="max-width:180px;margin:0">
+            <option value="">Change role →</option>
+            <option value="customer">customer</option>
+            <option value="agency">agency</option>
+            <option value="guard">guard</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+      </div>
+    `).join('') : emptyState('No users match', 'Try clearing the search or role filter.');
+  }
+  $('userSearch').oninput = () => renderUsers();
+  $('userRoleFilter').onchange = () => renderUsers();
+
+  let roleUserId = null;
+  window.openRoleChange = (id, newRole) => {
+    const u = allUsers.find(x => x.id === id);
+    if (!u) return;
+    roleUserId = id;
+    $('roleInfo').textContent = `${u.email} (currently ${u.role}) → ${newRole}`;
+    $('roleSelect').value = newRole;
+    $('roleReason').value = '';
+    $('roleError').textContent = '';
+    $('roleModal').classList.remove('hidden');
+  };
+  $('closeRole').onclick = () => $('roleModal').classList.add('hidden');
+  $('submitRole').onclick = async () => {
+    const reason = $('roleReason').value.trim();
+    if (!reason) { $('roleError').textContent = 'Reason is required'; return; }
+    const res = await fetch(`/api/admin/users/${roleUserId}/role`, {
+      method: 'POST', headers: headers(),
+      body: JSON.stringify({ role: $('roleSelect').value, reason })
+    });
+    if (res.ok) { $('roleModal').classList.add('hidden'); loadAll(); }
+    else $('roleError').textContent = (await res.json()).error || 'Failed';
+  };
+
+  // Create user
+  window.openCreateUser = () => {
+    $('cuEmail').value = '';
+    $('cuPassword').value = '';
+    $('cuRole').value = 'customer';
+    $('cuPhone').value = '';
+    $('cuError').textContent = '';
+    $('createUserModal').classList.remove('hidden');
+  };
+  $('closeCreateUser').onclick = () => $('createUserModal').classList.add('hidden');
+  $('submitCreateUser').onclick = async () => {
+    const body = {
+      email: $('cuEmail').value.trim(),
+      password: $('cuPassword').value,
+      role: $('cuRole').value,
+      phone: $('cuPhone').value || undefined
+    };
+    if (!body.email || !body.password) { $('cuError').textContent = 'Email and password required'; return; }
+    const res = await fetch('/api/admin/users', {
+      method: 'POST', headers: headers(), body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (res.ok) { $('createUserModal').classList.add('hidden'); loadAll(); }
+    else $('cuError').textContent = data.error || 'Failed';
+  };
+
+  // ---------- GUARDS ----------
+  async function loadGuards() {
+    const res = await fetch('/api/admin/guards', { headers: headers() });
+    if (!res.ok) {
+      $('guardsList').innerHTML = emptyState('Guards API not enabled', 'Add GET /api/admin/guards to server.js to view guard roster.');
+      return;
+    }
+    const list = await res.json();
+    $('statGuards').textContent = list.length;
+    $('guardsList').innerHTML = list.length ? list.map(g => `
+      <div class="item-card">
+        <div class="item-top">
+          <b>${g.name}</b>
+          <span class="badge badge-${g.status}">${g.status}</span>
+        </div>
+        <p class="item-meta">Agency: ${g.agency_name || '—'} · Phone: ${g.phone || '—'}</p>
+        <p class="item-meta">User linked: ${g.user_email || '—'}</p>
+      </div>
+    `).join('') : emptyState('No guards yet', 'Guards added by agencies will appear here.');
+  }
 
   // ---------- SETTLEMENTS ----------
   async function loadSettlements() {
@@ -977,12 +1211,12 @@
     const completed = list.filter(b => b.status === 'completed');
 
     $('settlementsList').innerHTML = completed.length ? completed.map(b => `
-      <div class="info-card">
-        <div class="info-top">
+      <div class="item-card">
+        <div class="item-top">
           <b>${b.booking_ref}</b>
           <span class="badge badge-paid">completed</span>
         </div>
-        <p class="muted">${b.service_type} · ${b.location}</p>
+        <p class="item-meta">${b.service_type} · ${b.location}</p>
         <div class="money-row">
           <div class="money-box"><div class="lbl">Gross</div><div class="val">₹${b.price_total || 0}</div></div>
           <div class="money-box"><div class="lbl">BMG fee</div><div class="val">₹${b.bmg_fee || 0}</div></div>
@@ -990,6 +1224,82 @@
         </div>
       </div>
     `).join('') : emptyState('No completed bookings yet', 'Settlement statements will appear after completed jobs.');
+  }
+
+  // ---------- INCIDENTS ----------
+  async function loadIncidents() {
+    // Derive from booking_events via bookings + exceptions (pilot-safe)
+    const exRes = await fetch('/api/admin/exceptions', { headers: headers() });
+    if (!exRes.ok) return;
+    const ex = await exRes.json();
+    const items = [];
+
+    (ex.sosEvents || []).forEach(s => {
+      items.push(`
+        <div class="exception-item">
+          <div class="item-top"><b>SOS — ${s.booking_ref}</b><span class="muted">${new Date(s.created_at).toLocaleString()}</span></div>
+          <p class="muted">${s.actor_role} at ${s.metadata?.lat || 'unknown'}, ${s.metadata?.lng || 'unknown'}</p>
+        </div>
+      `);
+    });
+
+    $('incidentsList').innerHTML = items.length ? items.join('') : emptyState('No open incidents', 'Guard incident reports and SOS alerts appear here.');
+  }
+
+  // ---------- OPS MAP (honest board) ----------
+  async function loadMap() {
+    const res = await fetch('/api/bookings', { headers: headers() });
+    if (!res.ok) return;
+    const list = await res.json();
+    const active = list.filter(b => ['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status));
+    $('mapList').innerHTML = active.length ? active.map(b => `
+      <div class="item-card">
+        <div class="item-top">
+          <b>${b.booking_ref}</b>
+          <span class="badge badge-${b.status}">${b.status.replace(/_/g,' ')}</span>
+        </div>
+        <p class="item-meta">Location: ${b.location}</p>
+        <p class="item-meta">Last update: ${new Date(b.updated_at).toLocaleString()} (honest timestamp)</p>
+      </div>
+    `).join('') : emptyState('No active bookings on board', 'Active permitted locations will appear here with real last-update time.');
+  }
+
+  // ---------- PLATFORM CONTROLS ----------
+  function initControls() {
+    const defaults = {
+      feePct: localStorage.getItem('bmg_fee_pct') || '12',
+      serviceAreas: localStorage.getItem('bmg_areas') || 'Bengaluru Urban, Bengaluru Rural',
+      categories: localStorage.getItem('bmg_categories') || 'event, personal, corporate, society, instant',
+      hours: localStorage.getItem('bmg_hours') || '00:00-23:59',
+      cancel24: localStorage.getItem('bmg_cancel24') || '100',
+      cancel12: localStorage.getItem('bmg_cancel12') || '50'
+    };
+    $('controlsBox').innerHTML = `
+      <label>Platform fee %</label>
+      <input id="ctrlFee" type="number" value="${defaults.feePct}">
+      <label>Permitted service areas (comma separated)</label>
+      <input id="ctrlAreas" value="${defaults.serviceAreas}">
+      <label>Enabled categories (comma separated)</label>
+      <input id="ctrlCategories" value="${defaults.categories}">
+      <label>Operating hours</label>
+      <input id="ctrlHours" value="${defaults.hours}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label>Refund % >24h</label><input id="ctrlCancel24" type="number" value="${defaults.cancel24}"></div>
+        <div><label>Refund % 12–24h</label><input id="ctrlCancel12" type="number" value="${defaults.cancel12}"></div>
+      </div>
+      <button class="btn" id="saveControls">Save Controls</button>
+      <p class="success hidden" id="controlsSaved">Saved locally. Hook to server config when ready.</p>
+    `;
+    $('saveControls').onclick = () => {
+      localStorage.setItem('bmg_fee_pct', $('ctrlFee').value);
+      localStorage.setItem('bmg_areas', $('ctrlAreas').value);
+      localStorage.setItem('bmg_categories', $('ctrlCategories').value);
+      localStorage.setItem('bmg_hours', $('ctrlHours').value);
+      localStorage.setItem('bmg_cancel24', $('ctrlCancel24').value);
+      localStorage.setItem('bmg_cancel12', $('ctrlCancel12').value);
+      $('controlsSaved').classList.remove('hidden');
+      setTimeout(() => $('controlsSaved').classList.add('hidden'), 2500);
+    };
   }
 
   // ---------- AUDIT ----------
@@ -1014,10 +1324,8 @@
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
       if (payload.role === 'admin') boot();
-      else $('loginBox').classList.remove('hidden');
     } catch {}
   }
 </script>
-<script src="bmg-logo-mark.js"></script>
 </body>
 </html>

@@ -626,6 +626,64 @@ app.get('/api/admin/audit', auth, requireRole('admin'), async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+
+// ---------- ADMIN: USERS & ROLES ----------
+app.get('/api/admin/users', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT id, email, role, phone, created_at FROM users ORDER BY created_at DESC`
+    );
+    res.json(result.rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/admin/users', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const { email, password, role, phone } = req.body;
+    if (!email || !password || !role) return res.status(400).json({ error: 'Missing fields' });
+    const hash = await bcrypt.hash(password, 10);
+    const result = await query(
+      `INSERT INTO users (email, password_hash, role, phone) VALUES ($1,$2,$3,$4)
+       RETURNING id, email, role, phone`,
+      [email, hash, role, phone || null]
+    );
+    await audit(req.user.userId, 'admin', 'create_user', 'user', result.rows[0].id, { role });
+    res.json(result.rows[0]);
+  } catch (e) {
+    if (e.code === '23505') return res.status(409).json({ error: 'Email exists' });
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post('/api/admin/users/:id/role', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const { role, reason } = req.body;
+    if (!['customer','agency','guard','admin'].includes(role))
+      return res.status(400).json({ error: 'Invalid role' });
+    const result = await query(
+      `UPDATE users SET role=$1 WHERE id=$2 RETURNING id, email, role`,
+      [role, req.params.id]
+    );
+    if (!result.rows[0]) return res.status(404).json({ error: 'User not found' });
+    await audit(req.user.userId, 'admin', 'change_user_role', 'user', req.params.id, { role, reason });
+    res.json(result.rows[0]);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ---------- ADMIN: GUARDS ROSTER ----------
+app.get('/api/admin/guards', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT g.*, a.name AS agency_name, u.email AS user_email
+       FROM guards g
+       LEFT JOIN agencies a ON g.agency_id = a.id
+       LEFT JOIN users u ON g.user_id = u.id
+       ORDER BY g.created_at DESC`
+    );
+    res.json(result.rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // ============================================================
 // TIMERS
 // ============================================================
