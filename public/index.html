@@ -3,105 +3,268 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BookMyGuard — Security, when you need it</title>
+  <meta name="description" content="BookMyGuard — Verified PSARA-licensed private security agencies. Transparent pricing. Real-time status. Book in minutes.">
+  <title>BookMyGuard — Your Safety. Our Priority.</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
-<header>
-  <div>
-    <h1>BookMyGuard</h1>
-    <div class="tagline">Security, when you need it</div>
+<body class="landing-body">
+
+<!-- STICKY HEADER -->
+<header class="landing-header">
+  <div class="brand">
+    <span class="brand-mark">🛡</span>
+    <div>
+      <h1>BookMyGuard</h1>
+      <div class="tagline">Your safety. Our priority.</div>
+    </div>
   </div>
-  <div class="row">
-    <button class="btn btn-secondary btn-sm" id="helpBtn">Help</button>
-    <button class="btn btn-secondary btn-sm" id="authBtn">Login</button>
-  </div>
+  <nav class="landing-nav">
+    <a href="#how">How it works</a>
+    <a href="#services">Services</a>
+    <a href="#trust">Trust</a>
+    <button class="btn btn-sm" id="navGetStarted">Get Started</button>
+  </nav>
 </header>
 
-<div class="container">
-  <div id="statusBanner" class="status-banner hidden"></div>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-eyebrow">PSARA-VERIFIED SECURITY MARKETPLACE</span>
+    <h2 class="hero-title">
+      Security, when you need it.
+      <span class="hero-highlight">Verified. Transparent. Fast.</span>
+    </h2>
+    <p class="hero-sub">
+      Book PSARA-licensed security agencies for events, travel, corporate sites, and societies —
+      with transparent pricing, real-time status, and 24/7 ops support.
+    </p>
+    <div class="hero-cta">
+      <button class="btn btn-lg" id="heroGetStarted">Get Started — Book Security</button>
+      <a href="#how" class="btn btn-secondary btn-lg">See how it works</a>
+    </div>
+    <div class="hero-trust">
+      <div class="trust-pill">✓ PSARA licence hard-block</div>
+      <div class="trust-pill">✓ Transparent itemised pricing</div>
+      <div class="trust-pill">✓ Honest live status</div>
+      <div class="trust-pill">✓ 24/7 ops + SOS</div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="hero-card-row">
+        <span class="badge badge-verified">PSARA VERIFIED</span>
+        <span class="badge badge-active">CONFIRMED</span>
+      </div>
+      <h4>Event Security · 4 guards</h4>
+      <p class="muted">SecureX Agency · Bengaluru Urban</p>
+      <div class="hero-card-line"><span>Rate</span><b>₹1,200/hr</b></div>
+      <div class="hero-card-line"><span>Duration</span><b>6 hrs × 4</b></div>
+      <div class="hero-card-line"><span>Platform fee</span><b>₹3,456</b></div>
+      <div class="hero-card-line hero-card-total"><span>Total</span><b>₹28,800</b></div>
+    </div>
+  </div>
+</section>
 
-  <!-- Auth -->
-  <div id="authSection" class="card hidden">
-    <h2 id="authTitle">Login</h2>
-    <input id="email" type="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Password">
-    <input id="phone" type="tel" placeholder="Phone (register only)" class="hidden">
-    <button class="btn btn-block" id="submitAuth">Submit</button>
-    <p class="muted" style="margin-top:10px">
-      <a href="#" id="toggleAuth">Switch to Register</a>
+<!-- HOW IT WORKS -->
+<section id="how" class="landing-section">
+  <h3 class="section-title">How BookMyGuard works</h3>
+  <p class="section-sub">Four clear steps. No hidden charges. No fake live-tracking.</p>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h4>Tell us what you need</h4>
+      <p>Pick a service, share location and schedule. Get an itemised price before you confirm.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h4>We match verified agencies</h4>
+      <p>Only PSARA-verified agencies with valid licence, territory and eligible guards see your request.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h4>Guard assigned & confirmed</h4>
+      <p>You see the guard's name, agency, and status. Confirmed only after agency + guard accept.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h4>Track, get help, rate</h4>
+      <p>Honest status updates with last-update time. SOS during active bookings. Receipt + rating after.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="landing-section alt">
+  <h3 class="section-title">What you can book</h3>
+  <p class="section-sub">Five clear service categories. Instant only where ops can honour it.</p>
+  <div class="service-tiles landing-tiles">
+    <div class="tile" data-service="event">
+      <h3>Event Security</h3>
+      <p>Events, gatherings, bouncers</p>
+      <span class="promise">Reply in ~15 min</span>
+    </div>
+    <div class="tile" data-service="personal">
+      <h3>Personal Security</h3>
+      <p>Safe travel escort</p>
+      <span class="promise">Guard in ~30 min</span>
+    </div>
+    <div class="tile" data-service="corporate">
+      <h3>Corporate</h3>
+      <p>Office, factory, site</p>
+      <span class="promise">Quote in 2 hrs</span>
+    </div>
+    <div class="tile" data-service="society">
+      <h3>Apartment / Society</h3>
+      <p>Gate, patrol, night shift</p>
+      <span class="promise">Quote in 2 hrs</span>
+    </div>
+    <div class="tile" data-service="instant">
+      <h3>Guard Right Now</h3>
+      <p>Quick deployment</p>
+      <span class="promise">On-call roster</span>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST / PROS -->
+<section id="trust" class="landing-section">
+  <h3 class="section-title">Why BookMyGuard is different</h3>
+  <p class="section-sub">Built on the standards the market has been missing.</p>
+  <div class="pros-grid">
+    <div class="pro-card">
+      <div class="pro-icon">✓</div>
+      <h4>PSARA hard-block</h4>
+      <p>Expired, suspended, or unverified agencies never see your request. Territory and category checked too.</p>
+    </div>
+    <div class="pro-card">
+      <div class="pro-icon">₹</div>
+      <h4>Transparent pricing</h4>
+      <p>Rate, travel allowance, platform fee and tax shown before you confirm. No surprise charges.</p>
+    </div>
+    <div class="pro-card">
+      <div class="pro-icon">📍</div>
+      <h4>Honest status</h4>
+      <p>Live / Delayed / Stale / Unavailable badges — never fake motion. Last-update time always shown.</p>
+    </div>
+    <div class="pro-card">
+      <div class="pro-icon">🛡</div>
+      <h4>Verified guards</h4>
+      <p>Customer sees verification labels and masked Aadhaar, never private documents.</p>
+    </div>
+    <div class="pro-card">
+      <div class="pro-icon">🔁</div>
+      <h4>Replacement history</h4>
+      <p>Guard declines, no-shows, or swaps preserve original assignment, reason, and timestamps.</p>
+    </div>
+    <div class="pro-card">
+      <div class="pro-icon">🚨</div>
+      <h4>SOS + 24/7 ops</h4>
+      <p>Hold-to-send SOS alerts ops and agency with location. Always offers Call 112.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <h3>Ready to book verified security?</h3>
+  <p>Sign up in under a minute. Book your first service with a PSARA-verified agency.</p>
+  <button class="btn btn-lg" id="finalGetStarted">Get Started</button>
+</section>
+
+<footer class="landing-footer">
+  <div>BookMyGuard — Your safety. Our priority.</div>
+  <div class="muted">PSARA-verified marketplace · Draft pilot · Not legal advice</div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeAuth">×</button>
+    <h2 id="authTitle">Welcome back</h2>
+    <p class="muted" id="authSub">Log in to book verified security.</p>
+    <label>Email</label>
+    <input id="email" type="email" placeholder="you@example.com">
+    <label>Password</label>
+    <input id="password" type="password" placeholder="••••••••">
+    <div id="phoneWrap" class="hidden">
+      <label>Phone</label>
+      <input id="phone" type="tel" placeholder="+91...">
+    </div>
+    <button class="btn btn-block btn-lg" id="submitAuth">Login</button>
+    <p class="muted" style="margin-top:12px;text-align:center">
+      <a href="#" id="toggleAuth">New here? Create an account</a>
     </p>
     <p class="error" id="authError"></p>
   </div>
+</div>
 
-  <!-- Customer Home -->
-  <div id="homeSection">
-    <h2 style="margin-bottom:4px">What do you need?</h2>
-    <p class="muted">Verified PSARA agencies. Transparent pricing. Real-time status.</p>
-
-    <div class="service-tiles">
-      <div class="tile" data-service="event">
-        <h3>Event Security</h3>
-        <p>Events, gatherings, bouncers</p>
-        <span class="promise">Reply in 15 min</span>
-      </div>
-      <div class="tile" data-service="personal">
-        <h3>Personal Security</h3>
-        <p>Safe travel escort</p>
-        <span class="promise">Guard in ~30 min</span>
-      </div>
-      <div class="tile" data-service="corporate">
-        <h3>Corporate</h3>
-        <p>Office, factory, site</p>
-        <span class="promise">Quote in 2 hours</span>
-      </div>
-      <div class="tile" data-service="society">
-        <h3>Apartment / Society</h3>
-        <p>Gate, patrol, night shift</p>
-        <span class="promise">Quote in 2 hours</span>
-      </div>
-      <div class="tile" data-service="instant">
-        <h3>Guard Right Now</h3>
-        <p>Quick deployment</p>
-        <span class="promise">On-call roster</span>
-      </div>
+<!-- BOOKING MODAL (3-step wizard) -->
+<div id="bookingModal" class="modal-overlay hidden">
+  <div class="modal-card modal-wide">
+    <button class="modal-close" id="closeBooking">×</button>
+    <div class="wizard-steps">
+      <div class="wizard-step active" data-step="1">1 · Service</div>
+      <div class="wizard-step" data-step="2">2 · Schedule</div>
+      <div class="wizard-step" data-step="3">3 · Review</div>
     </div>
+    <h2 id="bookingTitle">Book Event Security</h2>
 
-    <!-- Booking Form -->
-    <div id="bookingForm" class="card hidden">
-      <h3 id="formTitle">Book</h3>
+    <!-- Step 1 -->
+    <div class="wizard-pane" data-pane="1">
       <label>Location</label>
       <input id="location" placeholder="Address or landmark">
-      <div class="grid-2">
-        <div>
-          <label>Scheduled at</label>
-          <input id="scheduledAt" type="datetime-local">
-        </div>
-        <div>
-          <label>Duration (hours)</label>
-          <input id="duration" type="number" value="4" min="1">
-        </div>
-      </div>
       <label>Guard count</label>
       <input id="guardCount" type="number" value="1" min="1">
-      <div id="pricePreview" class="price-box hidden"></div>
-      <button class="btn btn-block" id="submitBooking">Request Booking</button>
-      <p class="error" id="bookingError"></p>
-      <p class="success" id="bookingSuccess"></p>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn" id="toStep2">Next →</button>
+      </div>
     </div>
 
-    <h2 style="margin:24px 0 12px">Your Bookings</h2>
-    <div id="bookingsList"></div>
+    <!-- Step 2 -->
+    <div class="wizard-pane hidden" data-pane="2">
+      <label>Scheduled at</label>
+      <input id="scheduledAt" type="datetime-local">
+      <label>Duration (hours)</label>
+      <input id="duration" type="number" value="4" min="1">
+      <div class="row" style="justify-content:space-between;margin-top:12px">
+        <button class="btn btn-secondary" id="backTo1">← Back</button>
+        <button class="btn" id="toStep3">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="wizard-pane hidden" data-pane="3">
+      <div id="pricePreview" class="price-box"></div>
+      <p class="muted" style="margin-top:8px">
+        Confirmed only after agency acceptance and guard assignment. Free cancellation >24h before start.
+      </p>
+      <div class="row" style="justify-content:space-between;margin-top:12px">
+        <button class="btn btn-secondary" id="backTo2">← Back</button>
+        <button class="btn btn-lg" id="submitBooking">Confirm Request</button>
+      </div>
+      <p class="error" id="bookingError"></p>
+    </div>
   </div>
 </div>
 
-<!-- Help Modal -->
-<div id="helpModal" class="card hidden" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:200;width:90%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,0.3)">
-  <h3>Help & Support</h3>
-  <p class="muted" style="margin:8px 0">Call our ops team 24/7 or report a problem with a booking.</p>
-  <p style="font-weight:700;margin:8px 0">Ops: +91-90000-00000</p>
-  <p style="font-weight:700;margin:8px 0">Emergency: 112</p>
-  <button class="btn btn-block" onclick="document.getElementById('helpModal').classList.add('hidden')">Close</button>
+<!-- CUSTOMER HOME (after login) -->
+<div id="homeSection" class="container hidden">
+  <div id="statusBanner" class="status-banner hidden"></div>
+  <h2>Your bookings</h2>
+  <p class="muted" style="margin-bottom:16px">Manage active requests, cancel, or trigger SOS.</p>
+  <div id="bookingsList"></div>
+</div>
+
+<!-- HELP MODAL -->
+<div id="helpModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="closeHelp">×</button>
+    <h3>Help & Support</h3>
+    <p class="muted">Call our ops team 24/7 or report a problem with a booking.</p>
+    <p style="font-weight:700;margin:10px 0">Ops: +91-90000-00000</p>
+    <p style="font-weight:700">Emergency: 112</p>
+    <button class="btn btn-block" id="closeHelpBtn">Close</button>
+  </div>
 </div>
 
 <script src="/js/customer.js"></script>
