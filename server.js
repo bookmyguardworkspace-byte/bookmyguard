@@ -109,8 +109,9 @@ app.get('/health/email', (req, res) => res.json({
 // ============================================================
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { email, password, role, phone } = req.body;
-    if (!email || !password || !role) return res.status(400).json({ error: 'Missing fields' });
+    const { email, password, phone } = req.body;
+    const role = 'customer';
+    if (!email || !password) return res.status(400).json({ error: 'Missing fields' });
     const hash = await bcrypt.hash(password, 10);
     const result = await query(
       `INSERT INTO users (email, password_hash, role, phone) VALUES ($1,$2,$3,$4)
