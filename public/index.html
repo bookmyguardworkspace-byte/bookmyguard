@@ -7,7 +7,6 @@
   <style>
     :root {
       --navy: #0D1117;
-      --navy-2: #161B22;
       --orange: #FF6A00;
       --orange-dark: #CC5500;
       --bg: #F7F8FA;
@@ -15,29 +14,19 @@
       --text: #1A1A1A;
       --muted: #6B7280;
       --border: #E5E7EB;
-      --success: #16A34A;
       --danger: #DC2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #fff;
-      color: var(--text);
-      line-height: 1.5;
+      background: #fff; color: var(--text); line-height: 1.5;
     }
 
-    /* HEADER */
     .landing-header {
-      background: var(--navy);
-      padding: 14px 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      border-bottom: 3px solid var(--orange);
+      background: var(--navy); padding: 14px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--orange);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
@@ -52,7 +41,6 @@
     .landing-nav a { color: #D1D5DB; text-decoration: none; font-size: 14px; font-weight: 500; }
     .landing-nav a:hover { color: var(--orange); }
 
-    /* BUTTONS */
     .btn {
       background: var(--orange); color: var(--navy); border: none;
       padding: 11px 20px; border-radius: 8px; font-weight: 700;
@@ -62,20 +50,15 @@
     }
     .btn:hover { opacity: 0.92; }
     .btn-secondary { background: var(--navy); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 7px 14px; font-size: 13px; }
     .btn-lg { padding: 14px 26px; font-size: 15px; }
     .btn-block { width: 100%; }
 
-    /* HERO */
     .hero {
       background: linear-gradient(135deg, var(--navy) 0%, #1F2937 100%);
-      color: #fff;
-      padding: 72px 32px;
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 40px;
-      align-items: center;
+      color: #fff; padding: 72px 32px;
+      display: grid; grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px; align-items: center;
     }
     .hero-eyebrow {
       display: inline-block; background: rgba(255,106,0,0.15); color: var(--orange);
@@ -106,67 +89,30 @@
     .hero-card-total { border-bottom: none; font-size: 16px; padding-top: 10px; }
     .hero-card-total b { color: var(--orange-dark); }
 
-    /* BADGES */
     .badge {
       display: inline-block; padding: 3px 10px; border-radius: 20px;
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.03em;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
     }
-    .badge-verified, .badge-completed, .badge-confirmed { background: #D1FAE5; color: #065F46; }
-    .badge-active, .badge-matching, .badge-requested,
-    .badge-agency_accepted, .badge-guard_assigned, .badge-in_progress {
-      background: #DBEAFE; color: #1E40AF;
-    }
-    .badge-cancelled, .badge-rejected, .badge-matching_expired,
-    .badge-guard_ack_timeout { background: #FEE2E2; color: #991B1B; }
-    .badge-pending { background: #FEF3C7; color: #92400E; }
+    .badge-verified { background: #D1FAE5; color: #065F46; }
+    .badge-active { background: #DBEAFE; color: #1E40AF; }
 
-    /* SECTIONS */
     .landing-section { padding: 64px 32px; max-width: 1100px; margin: 0 auto; }
     .landing-section.alt { background: var(--bg); max-width: none; }
     .section-title { font-size: 30px; font-weight: 800; text-align: center; margin-bottom: 8px; letter-spacing: -0.02em; }
     .section-sub { text-align: center; color: var(--muted); margin-bottom: 40px; font-size: 15px; }
 
-    .steps-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;
-    }
-    .step-card {
-      background: #fff; border: 1px solid var(--border);
-      border-radius: 12px; padding: 24px;
-    }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .step-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
     .step-num {
       width: 32px; height: 32px; border-radius: 50%;
       background: var(--orange); color: var(--navy);
-      font-weight: 800; display: flex; align-items: center; justify-content: center;
-      margin-bottom: 12px;
+      font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
     }
     .step-card h4 { font-size: 16px; margin-bottom: 6px; }
     .step-card p { font-size: 13px; color: var(--muted); }
 
-    .service-tiles {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;
-    }
-    .tile {
-      background: var(--card); border: 2px solid var(--border);
-      border-radius: 12px; padding: 20px 16px; cursor: pointer;
-      transition: all 0.15s; text-align: left;
-    }
-    .tile:hover { border-color: var(--orange); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,106,0,0.12); }
-    .tile h3 { font-size: 15px; margin-bottom: 4px; }
-    .tile p { font-size: 12px; color: var(--muted); }
-    .tile .promise {
-      margin-top: 10px; font-size: 11px; font-weight: 700;
-      color: var(--orange-dark); background: #FFF3E6;
-      padding: 3px 8px; border-radius: 6px; display: inline-block;
-    }
-
-    .pros-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
-    }
-    .pro-card {
-      background: #fff; border: 1px solid var(--border);
-      border-radius: 12px; padding: 22px;
-    }
+    .pros-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .pro-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
     .pro-icon {
       width: 40px; height: 40px; border-radius: 10px;
       background: #FFF3E6; color: var(--orange-dark);
@@ -176,79 +122,36 @@
     .pro-card h4 { font-size: 15px; margin-bottom: 6px; }
     .pro-card p { font-size: 13px; color: var(--muted); }
 
-    .final-cta {
-      background: var(--navy); color: #fff; text-align: center; padding: 64px 32px;
-    }
+    .final-cta { background: var(--navy); color: #fff; text-align: center; padding: 64px 32px; }
     .final-cta h3 { font-size: 28px; margin-bottom: 8px; }
     .final-cta p { color: #D1D5DB; margin-bottom: 20px; }
 
-    .landing-footer {
-      background: #000; color: #9CA3AF;
-      padding: 24px 32px; text-align: center; font-size: 13px;
-    }
+    .landing-footer { background: #000; color: #9CA3AF; padding: 24px 32px; text-align: center; font-size: 13px; }
 
-    /* CUSTOMER HOME */
-    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 20px; margin-bottom: 16px;
-    }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .error { color: var(--danger); font-size: 13px; margin-top: 8px; }
-    .status-banner {
-      background: var(--navy); color: #fff; padding: 12px 16px;
-      border-radius: 10px; font-size: 14px; font-weight: 600;
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 16px; border-left: 4px solid var(--orange);
-    }
-
-    /* MODALS */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(13,17,23,0.75);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 200; padding: 20px;
+      display: flex; align-items: center; justify-content: center; z-index: 200; padding: 20px;
     }
     .modal-card {
       background: #fff; border-radius: 14px; padding: 28px;
       width: 100%; max-width: 440px; position: relative;
       box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-      max-height: 90vh; overflow-y: auto;
     }
-    .modal-wide { max-width: 560px; }
     .modal-close {
       position: absolute; top: 12px; right: 16px;
-      background: none; border: none; font-size: 24px;
-      cursor: pointer; color: var(--muted);
+      background: none; border: none; font-size: 24px; cursor: pointer; color: var(--muted);
     }
-    input, select, textarea {
+    input, select {
       width: 100%; padding: 11px 12px; border: 1px solid var(--border);
       border-radius: 8px; font-size: 14px; margin-bottom: 12px; font-family: inherit;
     }
     input:focus { outline: 2px solid var(--orange); border-color: transparent; }
     label {
       display: block; font-size: 12px; font-weight: 600;
-      color: var(--muted); margin-bottom: 5px;
-      text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em;
     }
-
-    .wizard-steps {
-      display: flex; gap: 8px; margin-bottom: 20px;
-      border-bottom: 1px solid var(--border); padding-bottom: 12px;
-    }
-    .wizard-step {
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      padding: 4px 10px; border-radius: 6px;
-    }
-    .wizard-step.active { background: #FFF3E6; color: var(--orange-dark); }
-
-    .price-box {
-      background: #FFF7F0; border: 1px solid #FFD4AD;
-      border-radius: 10px; padding: 14px; margin: 12px 0; font-size: 14px;
-    }
-    .price-row { display: flex; justify-content: space-between; padding: 3px 0; }
-    .price-row.total { font-size: 18px; font-weight: 800; color: var(--navy); border-top: 1px solid #FFD4AD; margin-top: 6px; padding-top: 8px; }
-
+    .muted { color: var(--muted); font-size: 13px; }
+    .error { color: var(--danger); font-size: 13px; margin-top: 8px; }
     .hidden { display: none !important; }
 
     @media (max-width: 900px) {
@@ -261,7 +164,6 @@
 </head>
 <body>
 
-<!-- HEADER -->
 <header class="landing-header">
   <div class="brand">
     <div class="brand-mark">B</div>
@@ -272,186 +174,99 @@
   </div>
   <nav class="landing-nav">
     <a href="#how">How it works</a>
-    <a href="#services">Services</a>
     <a href="#trust">Trust</a>
     <button class="btn btn-sm" id="navGetStarted">Get Started</button>
   </nav>
 </header>
 
-<!-- LANDING VIEW -->
-<div id="landingView">
-
-  <!-- HERO -->
-  <section class="hero">
-    <div>
-      <span class="hero-eyebrow">PSARA-VERIFIED SECURITY MARKETPLACE</span>
-      <h2 class="hero-title">
-        Security, when you need it.
-        <span class="hero-highlight">Verified. Transparent. Fast.</span>
-      </h2>
-      <p class="hero-sub">
-        Book PSARA-licensed security agencies for events, travel, corporate sites, and societies —
-        with transparent pricing, real-time status, and 24/7 ops support.
-      </p>
-      <div class="hero-cta">
-        <button class="btn btn-lg" id="heroGetStarted">Get Started — Book Security</button>
-        <a href="#how" class="btn btn-secondary btn-lg">See how it works</a>
-      </div>
-      <div class="hero-trust">
-        <div class="trust-pill">✓ PSARA licence hard-block</div>
-        <div class="trust-pill">✓ Transparent itemised pricing</div>
-        <div class="trust-pill">✓ Honest live status</div>
-        <div class="trust-pill">✓ 24/7 ops + SOS</div>
-      </div>
+<section class="hero">
+  <div>
+    <span class="hero-eyebrow">PSARA-VERIFIED SECURITY MARKETPLACE</span>
+    <h2 class="hero-title">
+      Security, when you need it.
+      <span class="hero-highlight">Verified. Transparent. Fast.</span>
+    </h2>
+    <p class="hero-sub">
+      Book PSARA-licensed security agencies for events, travel, corporate sites, and societies —
+      with transparent pricing, real-time status, and 24/7 ops support.
+    </p>
+    <div class="hero-cta">
+      <button class="btn btn-lg" id="heroGetStarted">Get Started — Book Security</button>
+      <a href="#how" class="btn btn-secondary btn-lg">See how it works</a>
     </div>
-    <div class="hero-visual">
-      <div class="hero-card">
-        <div class="hero-card-row">
-          <span class="badge badge-verified">PSARA VERIFIED</span>
-          <span class="badge badge-active">CONFIRMED</span>
-        </div>
-        <h4>Event Security · 4 guards</h4>
-        <p class="muted">SecureX Agency · Bengaluru Urban</p>
-        <div class="hero-card-line"><span>Rate</span><b>₹1,200/hr</b></div>
-        <div class="hero-card-line"><span>Duration</span><b>6 hrs × 4</b></div>
-        <div class="hero-card-line"><span>Platform fee</span><b>₹3,456</b></div>
-        <div class="hero-card-line hero-card-total"><span>Total</span><b>₹28,800</b></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section id="how" class="landing-section">
-    <h3 class="section-title">How BookMyGuard works</h3>
-    <p class="section-sub">Four clear steps. No hidden charges. No fake live-tracking.</p>
-    <div class="steps-grid">
-      <div class="step-card">
-        <div class="step-num">1</div>
-        <h4>Tell us what you need</h4>
-        <p>Pick a service, share location and schedule. Get an itemised price before you confirm.</p>
-      </div>
-      <div class="step-card">
-        <div class="step-num">2</div>
-        <h4>We match verified agencies</h4>
-        <p>Only PSARA-verified agencies with valid licence, territory and eligible guards see your request.</p>
-      </div>
-      <div class="step-card">
-        <div class="step-num">3</div>
-        <h4>Guard assigned & confirmed</h4>
-        <p>You see the guard's name, agency, and status. Confirmed only after agency + guard accept.</p>
-      </div>
-      <div class="step-card">
-        <div class="step-num">4</div>
-        <h4>Track, get help, rate</h4>
-        <p>Honest status updates with last-update time. SOS during active bookings. Receipt + rating after.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- SERVICES -->
-  <section id="services" class="landing-section alt">
-    <h3 class="section-title">What you can book</h3>
-    <p class="section-sub">Five clear service categories. Instant only where ops can honour it.</p>
-    <div class="service-tiles">
-      <div class="tile" data-service="event">
-        <h3>Event Security</h3>
-        <p>Events, gatherings, bouncers</p>
-        <span class="promise">Reply in ~15 min</span>
-      </div>
-      <div class="tile" data-service="personal">
-        <h3>Personal Security</h3>
-        <p>Safe travel escort</p>
-        <span class="promise">Guard in ~30 min</span>
-      </div>
-      <div class="tile" data-service="corporate">
-        <h3>Corporate</h3>
-        <p>Office, factory, site</p>
-        <span class="promise">Quote in 2 hrs</span>
-      </div>
-      <div class="tile" data-service="society">
-        <h3>Apartment / Society</h3>
-        <p>Gate, patrol, night shift</p>
-        <span class="promise">Quote in 2 hrs</span>
-      </div>
-      <div class="tile" data-service="instant">
-        <h3>Guard Right Now</h3>
-        <p>Quick deployment</p>
-        <span class="promise">On-call roster</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- TRUST / PROS -->
-  <section id="trust" class="landing-section">
-    <h3 class="section-title">Why BookMyGuard is different</h3>
-    <p class="section-sub">Built on the standards the market has been missing.</p>
-    <div class="pros-grid">
-      <div class="pro-card">
-        <div class="pro-icon">✓</div>
-        <h4>PSARA hard-block</h4>
-        <p>Expired, suspended, or unverified agencies never see your request. Territory and category checked too.</p>
-      </div>
-      <div class="pro-card">
-        <div class="pro-icon">₹</div>
-        <h4>Transparent pricing</h4>
-        <p>Rate, travel allowance, platform fee and tax shown before you confirm. No surprise charges.</p>
-      </div>
-      <div class="pro-card">
-        <div class="pro-icon">📍</div>
-        <h4>Honest status</h4>
-        <p>Live / Delayed / Stale / Unavailable badges — never fake motion. Last-update time always shown.</p>
-      </div>
-      <div class="pro-card">
-        <div class="pro-icon">🛡</div>
-        <h4>Verified guards</h4>
-        <p>Customer sees verification labels and masked Aadhaar, never private documents.</p>
-      </div>
-      <div class="pro-card">
-        <div class="pro-icon">🔁</div>
-        <h4>Replacement history</h4>
-        <p>Guard declines, no-shows, or swaps preserve original assignment, reason, and timestamps.</p>
-      </div>
-      <div class="pro-card">
-        <div class="pro-icon">🚨</div>
-        <h4>SOS + 24/7 ops</h4>
-        <p>Hold-to-send SOS alerts ops and agency with location. Always offers Call 112.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="final-cta">
-    <h3>Ready to book verified security?</h3>
-    <p>Sign up in under a minute. Book your first service with a PSARA-verified agency.</p>
-    <button class="btn btn-lg" id="finalGetStarted">Get Started</button>
-  </section>
-
-  <footer class="landing-footer">
-    <div>BookMyGuard — Your safety. Our priority.</div>
-    <div class="muted" style="margin-top:6px">PSARA-verified marketplace · Draft pilot · Not legal advice</div>
-  </footer>
-</div>
-
-<!-- CUSTOMER DASHBOARD (hidden until logged in) -->
-<div id="homeSection" class="container hidden">
-  <div class="row" style="justify-content:space-between;margin-bottom:16px">
-    <h2>Your bookings</h2>
-    <div class="row">
-      <button class="btn btn-sm" id="newBookingBtn">+ New Booking</button>
-      <button class="btn btn-secondary btn-sm" id="logoutBtn">Logout</button>
+    <div class="hero-trust">
+      <div class="trust-pill">✓ PSARA licence hard-block</div>
+      <div class="trust-pill">✓ Transparent itemised pricing</div>
+      <div class="trust-pill">✓ Honest live status</div>
+      <div class="trust-pill">✓ 24/7 ops + SOS</div>
     </div>
   </div>
-  <div id="statusBanner" class="status-banner hidden"></div>
-  <p class="muted" style="margin-bottom:16px">Manage active requests, cancel, or trigger SOS.</p>
-  <div id="bookingsList"></div>
-</div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="hero-card-row">
+        <span class="badge badge-verified">PSARA VERIFIED</span>
+        <span class="badge badge-active">CONFIRMED</span>
+      </div>
+      <h4>Event Security · 4 guards</h4>
+      <p class="muted">SecureX Agency · Bengaluru Urban</p>
+      <div class="hero-card-line"><span>Rate</span><b>₹1,200/hr</b></div>
+      <div class="hero-card-line"><span>Duration</span><b>6 hrs × 4</b></div>
+      <div class="hero-card-line"><span>Platform fee</span><b>₹3,456</b></div>
+      <div class="hero-card-line hero-card-total"><span>Total</span><b>₹28,800</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="landing-section">
+  <h3 class="section-title">How BookMyGuard works</h3>
+  <p class="section-sub">Four clear steps. No hidden charges. No fake live-tracking.</p>
+  <div class="steps-grid">
+    <div class="step-card"><div class="step-num">1</div><h4>Tell us what you need</h4><p>Pick a service, share location and schedule. Get an itemised price before you confirm.</p></div>
+    <div class="step-card"><div class="step-num">2</div><h4>We match verified agencies</h4><p>Only PSARA-verified agencies with valid licence, territory and eligible guards see your request.</p></div>
+    <div class="step-card"><div class="step-num">3</div><h4>Guard assigned & confirmed</h4><p>You see the guard's name, agency, and status. Confirmed only after agency + guard accept.</p></div>
+    <div class="step-card"><div class="step-num">4</div><h4>Track, get help, rate</h4><p>Honest status updates with last-update time. SOS during active bookings. Receipt + rating after.</p></div>
+  </div>
+</section>
+
+<section id="trust" class="landing-section alt">
+  <h3 class="section-title">Why BookMyGuard is different</h3>
+  <p class="section-sub">Built on the standards the market has been missing.</p>
+  <div class="pros-grid">
+    <div class="pro-card"><div class="pro-icon">✓</div><h4>PSARA hard-block</h4><p>Expired, suspended, or unverified agencies never see your request.</p></div>
+    <div class="pro-card"><div class="pro-icon">₹</div><h4>Transparent pricing</h4><p>Rate, travel allowance, platform fee shown before you confirm.</p></div>
+    <div class="pro-card"><div class="pro-icon">📍</div><h4>Honest status</h4><p>Live / Delayed / Stale / Unavailable badges — never fake motion.</p></div>
+    <div class="pro-card"><div class="pro-icon">🛡</div><h4>Verified guards</h4><p>Verification labels and masked Aadhaar, never private documents.</p></div>
+    <div class="pro-card"><div class="pro-icon">🔁</div><h4>Replacement history</h4><p>Guard declines, no-shows, or swaps preserve reason and timestamps.</p></div>
+    <div class="pro-card"><div class="pro-icon">🚨</div><h4>SOS + 24/7 ops</h4><p>SOS alerts ops and agency with location. Always offers Call 112.</p></div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <h3>Ready to book verified security?</h3>
+  <p>Sign up in under a minute. Book your first service with a PSARA-verified agency.</p>
+  <button class="btn btn-lg" id="finalGetStarted">Get Started</button>
+</section>
+
+<footer class="landing-footer">
+  <div>BookMyGuard — Your safety. Our priority.</div>
+  <div class="muted" style="margin-top:6px">PSARA-verified marketplace · Draft pilot · Not legal advice</div>
+</footer>
 
 <!-- AUTH MODAL -->
 <div id="authModal" class="modal-overlay hidden">
   <div class="modal-card">
     <button class="modal-close" id="closeAuth">×</button>
     <h2 id="authTitle">Welcome back</h2>
-    <p class="muted" id="authSub" style="margin-bottom:16px">Log in to book verified security.</p>
+    <p class="muted" id="authSub" style="margin-bottom:16px">Log in to continue.</p>
+
+    <label>I am a...</label>
+    <select id="roleSelect">
+      <option value="customer">Customer — I need security</option>
+      <option value="agency">Agency — I provide security</option>
+      <option value="guard">Guard — I work shifts</option>
+      <option value="admin">Admin — Operations</option>
+    </select>
+
     <label>Email</label>
     <input id="email" type="email" placeholder="you@example.com">
     <label>Password</label>
@@ -460,6 +275,7 @@
       <label>Phone</label>
       <input id="phone" type="tel" placeholder="+91...">
     </div>
+
     <button class="btn btn-block btn-lg" id="submitAuth">Login</button>
     <p class="muted" style="margin-top:12px;text-align:center">
       <a href="#" id="toggleAuth">New here? Create an account</a>
@@ -468,72 +284,30 @@
   </div>
 </div>
 
-<!-- BOOKING MODAL -->
-<div id="bookingModal" class="modal-overlay hidden">
-  <div class="modal-card modal-wide">
-    <button class="modal-close" id="closeBooking">×</button>
-    <div class="wizard-steps">
-      <div class="wizard-step active" data-step="1">1 · Service</div>
-      <div class="wizard-step" data-step="2">2 · Schedule</div>
-      <div class="wizard-step" data-step="3">3 · Review</div>
-    </div>
-    <h2 id="bookingTitle" style="margin-bottom:16px">Book Service</h2>
-
-    <div class="wizard-pane" data-pane="1">
-      <label>Location</label>
-      <input id="location" placeholder="Address or landmark">
-      <label>Guard count</label>
-      <input id="guardCount" type="number" value="1" min="1">
-      <div class="row" style="justify-content:flex-end;margin-top:12px">
-        <button class="btn" id="toStep2">Next →</button>
-      </div>
-    </div>
-
-    <div class="wizard-pane hidden" data-pane="2">
-      <label>Scheduled at</label>
-      <input id="scheduledAt" type="datetime-local">
-      <label>Duration (hours)</label>
-      <input id="duration" type="number" value="4" min="1">
-      <div class="row" style="justify-content:space-between;margin-top:12px">
-        <button class="btn btn-secondary" id="backTo1">← Back</button>
-        <button class="btn" id="toStep3">Next →</button>
-      </div>
-    </div>
-
-    <div class="wizard-pane hidden" data-pane="3">
-      <div id="pricePreview" class="price-box"></div>
-      <p class="muted" style="margin-top:8px">
-        Confirmed only after agency acceptance and guard assignment. Free cancellation >24h before start.
-      </p>
-      <div class="row" style="justify-content:space-between;margin-top:12px">
-        <button class="btn btn-secondary" id="backTo2">← Back</button>
-        <button class="btn btn-lg" id="submitBooking">Confirm Request</button>
-      </div>
-      <p class="error" id="bookingError"></p>
-    </div>
-  </div>
-</div>
-
 <script>
-  let token = localStorage.getItem('bmg_token');
-  let user = JSON.parse(localStorage.getItem('bmg_user') || 'null');
-  let selectedService = null;
-  let authMode = 'login';
-
   const $ = id => document.getElementById(id);
-  const authHeaders = () => ({
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`
-  });
+  const ROLE_PAGES = {
+    customer: '/customer.html',
+    agency: '/agency.html',
+    guard: '/guard.html',
+    admin: '/admin.html'
+  };
+  const TOKEN_KEYS = {
+    customer: 'bmg_token',
+    agency: 'bmg_agency_token',
+    guard: 'bmg_guard_token',
+    admin: 'bmg_admin_token'
+  };
 
-  const BASE_RATES = { event: 1200, personal: 900, corporate: 1100, society: 800, instant: 1500 };
+  let authMode = 'login';
+  let selectedRole = 'customer';
 
   function openAuth(mode = 'login') {
     authMode = mode;
     $('authModal').classList.remove('hidden');
     $('authTitle').textContent = mode === 'login' ? 'Welcome back' : 'Create your account';
     $('authSub').textContent = mode === 'login'
-      ? 'Log in to book verified security.'
+      ? 'Log in to continue to your dashboard.'
       : 'Sign up in under a minute.';
     $('phoneWrap').classList.toggle('hidden', mode === 'login');
     $('toggleAuth').textContent = mode === 'login'
@@ -541,30 +315,33 @@
       : 'Already have an account? Login';
     $('submitAuth').textContent = mode === 'login' ? 'Login' : 'Create account';
     $('authError').textContent = '';
+    $('roleSelect').disabled = mode === 'login';
   }
 
   ['navGetStarted', 'heroGetStarted', 'finalGetStarted'].forEach(id => {
-    if ($(id)) $(id).onclick = () => {
-      if (token) showCustomerHome();
-      else openAuth('register');
-    };
+    $(id).onclick = () => openAuth('register');
   });
 
   $('closeAuth').onclick = () => $('authModal').classList.add('hidden');
-  $('closeBooking').onclick = () => $('bookingModal').classList.add('hidden');
 
   $('toggleAuth').onclick = (e) => {
     e.preventDefault();
     openAuth(authMode === 'login' ? 'register' : 'login');
   };
 
+  $('roleSelect').onchange = () => {
+    selectedRole = $('roleSelect').value;
+  };
+
   $('submitAuth').onclick = async () => {
+    const role = authMode === 'login' ? $('roleSelect').value : $('roleSelect').value;
     const body = {
       email: $('email').value,
       password: $('password').value,
-      role: 'customer'
+      role: authMode === 'register' ? role : undefined
     };
     if (authMode === 'register') body.phone = $('phone').value;
+
     const res = await fetch(`/api/auth/${authMode}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -572,170 +349,30 @@
     });
     const data = await res.json();
     if (!res.ok) { $('authError').textContent = data.error; return; }
-    token = data.token;
-    user = data.user;
-    localStorage.setItem('bmg_token', token);
-    localStorage.setItem('bmg_user', JSON.stringify(user));
-    $('authModal').classList.add('hidden');
-    showCustomerHome();
+
+    const actualRole = data.user.role;
+    const key = TOKEN_KEYS[actualRole];
+    localStorage.setItem(key, data.token);
+    if (actualRole === 'customer') {
+      localStorage.setItem('bmg_user', JSON.stringify(data.user));
+    }
+    window.location.href = ROLE_PAGES[actualRole];
   };
 
-  // Service tiles
-  document.querySelectorAll('.tile[data-service]').forEach(t => {
-    t.onclick = () => {
-      if (!token) { openAuth('register'); return; }
-      selectedService = t.dataset.service;
-      $('bookingTitle').textContent = `Book ${t.querySelector('h3').textContent}`;
-      $('bookingModal').classList.remove('hidden');
-      goToStep(1);
-    };
+  // If already logged in, jump directly to dashboard when clicking Get Started
+  Object.keys(TOKEN_KEYS).forEach(role => {
+    const existing = localStorage.getItem(TOKEN_KEYS[role]);
+    if (existing) {
+      // optional: auto-redirect
+    }
   });
 
-  function goToStep(step) {
-    document.querySelectorAll('.wizard-pane').forEach(p => {
-      p.classList.toggle('hidden', p.dataset.pane != String(step));
-    });
-    document.querySelectorAll('.wizard-step').forEach(s => {
-      s.classList.toggle('active', s.dataset.step == String(step));
-    });
-    if (step === 3) renderPricePreview();
+  // Pre-fill role select if a role is chosen via URL ?role=agency etc.
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('role') && ROLE_PAGES[params.get('role')]) {
+    $('roleSelect').value = params.get('role');
+    openAuth('login');
   }
-
-  $('toStep2').onclick = () => {
-    if (!$('location').value) { alert('Please enter a location'); return; }
-    goToStep(2);
-  };
-  $('backTo1').onclick = () => goToStep(1);
-  $('toStep3').onclick = () => {
-    if (!$('scheduledAt').value) { alert('Please choose a schedule'); return; }
-    goToStep(3);
-  };
-  $('backTo2').onclick = () => goToStep(2);
-
-  function renderPricePreview() {
-    const hrs = parseInt($('duration').value) || 4;
-    const cnt = parseInt($('guardCount').value) || 1;
-    const base = BASE_RATES[selectedService] || 1000;
-    const total = base * hrs * cnt;
-    const fee = Math.round(total * 0.12);
-    $('pricePreview').innerHTML = `
-      <div class="price-row"><span>Hourly rate</span><span>₹${base}</span></div>
-      <div class="price-row"><span>Duration × guards</span><span>${hrs}h × ${cnt}</span></div>
-      <div class="price-row"><span>Platform fee (12%)</span><span>₹${fee}</span></div>
-      <div class="price-row total"><span>Total</span><span>₹${total}</span></div>
-      <p class="muted" style="margin-top:8px">
-        Free cancellation >24h before start · 50% refund 12–24h · No refund <12h.
-      </p>
-    `;
-  }
-
-  $('submitBooking').onclick = async () => {
-    const body = {
-      service_type: selectedService,
-      location: $('location').value,
-      scheduled_at: $('scheduledAt').value,
-      duration_hours: parseInt($('duration').value),
-      guard_count: parseInt($('guardCount').value)
-    };
-    const res = await fetch('/api/bookings', {
-      method: 'POST', headers: authHeaders(), body: JSON.stringify(body)
-    });
-    const data = await res.json();
-    if (!res.ok) { $('bookingError').textContent = data.error; return; }
-    $('bookingModal').classList.add('hidden');
-    showCustomerHome();
-  };
-
-  $('newBookingBtn').onclick = () => {
-    $('landingView').classList.remove('hidden');
-    $('homeSection').classList.add('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  $('logoutBtn').onclick = () => {
-    localStorage.removeItem('bmg_token');
-    localStorage.removeItem('bmg_user');
-    token = null; user = null;
-    $('homeSection').classList.add('hidden');
-    $('landingView').classList.remove('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  function showCustomerHome() {
-    $('landingView').classList.add('hidden');
-    $('homeSection').classList.remove('hidden');
-    loadBookings();
-  }
-
-  async function loadBookings() {
-    if (!token) return;
-    const res = await fetch('/api/bookings', { headers: authHeaders() });
-    if (!res.ok) return;
-    const list = await res.json();
-
-    const active = list.find(b =>
-      ['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status)
-    );
-    if (active) {
-      $('statusBanner').classList.remove('hidden');
-      $('statusBanner').innerHTML = `
-        <span>Booking ${active.booking_ref}: ${active.status.replace(/_/g,' ')}</span>
-        <span class="badge badge-${active.status}">${active.status}</span>
-      `;
-    } else {
-      $('statusBanner').classList.add('hidden');
-    }
-
-    $('bookingsList').innerHTML = list.map(b => `
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <b>${b.booking_ref}</b>
-          <span class="badge badge-${b.status}">${b.status.replace(/_/g,' ')}</span>
-        </div>
-        <p class="muted" style="margin:6px 0">${b.service_type} · ${b.location}</p>
-        <p class="muted">${new Date(b.scheduled_at).toLocaleString()} · ${b.duration_hours}h · ${b.guard_count} guard(s)</p>
-        ${b.price_total ? `<p style="margin-top:8px;font-weight:700">₹${b.price_total}</p>` : ''}
-        ${b.agency_name ? `<p class="muted">Agency: ${b.agency_name}</p>` : ''}
-        ${b.guard_name ? `<p class="muted">Guard: ${b.guard_name}</p>` : ''}
-        ${['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status) ? `
-          <div class="row" style="margin-top:10px">
-            <button class="btn btn-danger btn-sm" onclick="cancelBooking(${b.id})">Cancel</button>
-            <button class="btn btn-danger btn-sm" onclick="sos(${b.id})">SOS</button>
-          </div>
-        ` : ''}
-      </div>
-    `).join('') || '<p class="muted">No bookings yet.</p>';
-  }
-
-  window.cancelBooking = async (id) => {
-    if (!confirm('Cancel this booking? Refund depends on time to start.')) return;
-    const res = await fetch(`/api/bookings/${id}/cancel`, {
-      method: 'POST', headers: authHeaders(),
-      body: JSON.stringify({ reason: 'Customer cancelled' })
-    });
-    const data = await res.json();
-    if (res.ok) { alert(`Cancelled. Refund: ${data.refundPct}%`); loadBookings(); }
-  };
-
-  window.sos = async (id) => {
-    if (!confirm('Trigger SOS? Ops will be alerted immediately.')) return;
-    navigator.geolocation?.getCurrentPosition(async pos => {
-      await fetch(`/api/bookings/${id}/sos`, {
-        method: 'POST', headers: authHeaders(),
-        body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude })
-      });
-      alert('SOS recorded. Call 112 for immediate danger.');
-    }, async () => {
-      await fetch(`/api/bookings/${id}/sos`, {
-        method: 'POST', headers: authHeaders(),
-        body: JSON.stringify({ lat: null, lng: null })
-      });
-      alert('SOS recorded. Call 112 for immediate danger.');
-    });
-  };
-
-  // Always show landing page first; only go to dashboard if user clicks Get Started while logged in
-  $('landingView').classList.remove('hidden');
 </script>
 </body>
 </html>
