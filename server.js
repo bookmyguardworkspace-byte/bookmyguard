@@ -25,7 +25,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 const path = require('path');
-const nodemailer = require('nodemailer');
+let nodemailer = null;
+try { nodemailer = require('nodemailer'); } catch {}
 
 const app = express();
 const pool = new Pool({
@@ -89,7 +90,7 @@ async function addEvent(bookingId, eventType, actorId, actorRole, metadata = {})
 let mailer = null;
 function getMailer() {
   if (mailer) return mailer;
-  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) return null;
+  if (!nodemailer || !process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) return null;
   mailer = nodemailer.createTransport({
     service: 'gmail',
     auth: {
