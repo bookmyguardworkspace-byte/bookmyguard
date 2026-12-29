@@ -204,6 +204,7 @@
     }
     .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,106,0,0.58); }
     .btn:active { transform: translateY(0) scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     .btn-glass {
       background: var(--glass-bg); color: #fff;
@@ -534,6 +535,65 @@
     }
     .link-btn:hover { color: var(--orange); }
 
+    /* ================= AUTH ENHANCEMENTS ================= */
+    .auth-tabs { display:flex; gap:8px; margin-bottom:18px; border-bottom:1px solid #E5E7EB; }
+    .auth-tab {
+      flex:1; padding:10px; background:none; border:none; font-family:var(--font);
+      font-size:14px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+    .auth-tab.active { color:var(--orange-dark); border-bottom-color:var(--orange); font-weight:700; }
+
+    .oauth-row { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+    .oauth-btn {
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      padding:11px 16px; border-radius:10px; font-family:var(--font);
+      font-size:14px; font-weight:600; cursor:pointer; border:1px solid #D1D5DB;
+      background:#fff; color:#1A1A1A; transition: background .2s, transform .15s, box-shadow .2s;
+    }
+    .oauth-btn:hover { background:#F9FAFB; transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.08); }
+    .oauth-btn:active { transform:translateY(0); }
+    .oauth-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+    .oauth-btn.google { border-color:#E5E7EB; }
+    .oauth-btn.facebook { background:#1877F2; color:#fff; border-color:#1877F2; }
+    .oauth-btn.facebook:hover { background:#166FE5; }
+    .oauth-btn svg { width:18px; height:18px; }
+
+    .divider {
+      display:flex; align-items:center; gap:10px; margin:6px 0 14px;
+      color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em;
+    }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:#E5E7EB; }
+
+    /* Signup extras */
+    .role-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+    .role-opt {
+      padding:10px 6px; border:1px solid #D1D5DB; border-radius:10px; text-align:center;
+      cursor:pointer; font-size:12px; font-weight:600; color:var(--muted);
+      transition: border-color .2s, background .2s, color .2s; background:#fff;
+    }
+    .role-opt:hover { border-color:var(--orange); }
+    .role-opt.active { border-color:var(--orange); background:rgba(255,106,0,.08); color:var(--orange-dark); }
+
+    .pw-strength { height:4px; background:#E5E7EB; border-radius:2px; overflow:hidden; margin:-8px 0 12px; }
+    .pw-strength > span { display:block; height:100%; width:0; transition: width .25s, background .25s; }
+
+    .terms { display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:var(--muted); margin-bottom:12px; }
+    .terms input { width:auto; margin:2px 0 0; }
+    .terms a { color:var(--orange-dark); text-decoration:underline; }
+
+    .otp-input {
+      text-align:center; letter-spacing:.5em; font-size:20px; font-weight:700;
+      padding:14px; margin-bottom:14px;
+    }
+
+    .auth-hint {
+      font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5;
+      padding:8px 12px; background:#F9FAFB; border-radius:8px;
+      border:1px solid #E5E7EB;
+    }
+    .auth-hint b { color:var(--orange-dark); }
+
     /* ================= MOBILE ================= */
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; padding: 44px 20px 40px; gap: 38px; }
@@ -553,13 +613,11 @@
       .brand-text .tagline { font-size: 8.5px; }
       .phone-mockup { width: 240px; }
       .phone-screen { min-height: 420px; }
+      .role-grid { grid-template-columns:1fr; }
     }
   </style>
 </head>
 <body>
-
-<!-- ================= BG LOGO SPLASH INTRO ================= -->
-
 
 <!-- Animated background orbs -->
 <div class="bg-orbs">
@@ -572,7 +630,6 @@
 <header class="landing-header">
   <a class="brand" href="#">
     <div class="brand-icon">
-      <!-- Small BG mark -->
       <svg width="24" height="24" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
         <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
@@ -616,12 +673,10 @@
     </div>
   </div>
 
-  <!-- SPLASH SCREEN PHONE MOCKUP (from brand deck) -->
   <div class="hero-visual">
     <div class="phone-mockup">
       <div class="phone-screen">
         <div class="phone-notch"></div>
-
         <div class="phone-logo">
           <svg width="48" height="48" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
@@ -629,15 +684,11 @@
             <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
           </svg>
         </div>
-
         <div class="phone-wordmark">BookMy<span>Guard</span></div>
         <div class="phone-tagline">Your Safety. Our Priority.</div>
-
-        <!-- City silhouette + orange mesh -->
         <div class="phone-city">
           <div class="mesh-glow"></div>
           <svg class="city-svg" viewBox="0 0 300 190" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- City skyline silhouette -->
             <g fill="#0F141C">
               <rect x="8" y="120" width="22" height="70"/>
               <rect x="34" y="98" width="18" height="92"/>
@@ -651,7 +702,6 @@
               <rect x="246" y="102" width="20" height="88"/>
               <rect x="270" y="128" width="24" height="62"/>
             </g>
-            <!-- Tiny lit windows -->
             <g fill="#FF6A00" opacity="0.55">
               <rect x="14" y="132" width="3" height="4"/>
               <rect x="22" y="146" width="3" height="4"/>
@@ -664,7 +714,6 @@
               <rect x="198" y="104" width="3" height="4"/>
               <rect x="252" y="116" width="3" height="4"/>
             </g>
-            <!-- Orange network mesh lines -->
             <g stroke="#FF6A00" stroke-width="0.9" opacity="0.75">
               <line x1="20" y1="185" x2="80" y2="150"/>
               <line x1="80" y1="150" x2="150" y2="172"/>
@@ -676,7 +725,6 @@
               <line x1="70" y1="182" x2="160" y2="150"/>
               <line x1="160" y1="150" x2="240" y2="170"/>
             </g>
-            <!-- Glowing orange nodes -->
             <g fill="#FFB067">
               <circle cx="20" cy="185" r="2"/>
               <circle cx="80" cy="150" r="2.4"/>
@@ -748,7 +796,7 @@
 <!-- ================= AUTH MODAL ================= -->
 <div id="authModal" class="modal-overlay hidden">
   <div class="modal-card">
-    <button class="modal-close" id="closeAuth">×</button>
+    <button class="modal-close" id="closeAuth" aria-label="Close">×</button>
 
     <div class="auth-head">
       <div class="auth-logo">
@@ -764,141 +812,484 @@
       </div>
     </div>
 
-    <label>Username / Email</label>
-    <input id="username" type="text" placeholder="you@example.com" autocomplete="username">
-
-    <label>Password</label>
-    <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
-
-    <div id="phoneWrap" class="hidden">
-      <label>Phone (optional)</label>
-      <input id="phone" type="tel" placeholder="+91...">
+    <!-- Tabs -->
+    <div class="auth-tabs" id="authTabs">
+      <button class="auth-tab active" data-mode="login">Login</button>
+      <button class="auth-tab" data-mode="register">Sign up</button>
     </div>
 
-    <button class="btn btn-block btn-lg" id="submitAuth">Login</button>
+    <!-- OAuth -->
+    <div class="oauth-row">
+      <button class="oauth-btn google" id="googleBtn" type="button">
+        <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <button class="oauth-btn facebook" id="facebookBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="#fff"><path d="M22 12c0-5.5-4.5-10-10-10S2 6.5 2 12c0 5 3.7 9.1 8.4 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7C18.3 21.1 22 17 22 12z"/></svg>
+        Continue with Facebook
+      </button>
+    </div>
 
-    <p style="margin-top:14px;text-align:center">
-      <button class="link-btn" id="toggleAuth">New here? Create an account</button>
-    </p>
+    <div class="divider">or</div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <label>Email</label>
+      <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email">
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password">
+      <button class="btn btn-block btn-lg" id="submitLogin">Login</button>
+      <p style="margin-top:12px;text-align:center">
+        <button class="link-btn" id="forgotPw">Forgot password?</button>
+      </p>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm" class="hidden">
+      <label>Full name</label>
+      <input id="signupName" type="text" placeholder="Your name" autocomplete="name">
+
+      <label>Email</label>
+      <input id="signupEmail" type="email" placeholder="you@example.com" autocomplete="email">
+
+      <label>Phone (optional)</label>
+      <input id="signupPhone" type="tel" placeholder="+91 98xxxxxxxx" autocomplete="tel">
+
+      <label>I am a…</label>
+      <div class="role-grid" id="roleGrid">
+        <div class="role-opt active" data-role="customer">Customer<br><small>Book security</small></div>
+        <div class="role-opt" data-role="agency">Agency<br><small>Provide guards</small></div>
+        <div class="role-opt" data-role="guard">Guard<br><small>Work shifts</small></div>
+      </div>
+
+      <label>Password</label>
+      <input id="signupPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+      <div class="pw-strength"><span id="pwBar"></span></div>
+
+      <label>Confirm password</label>
+      <input id="signupPassword2" type="password" placeholder="Repeat password" autocomplete="new-password">
+
+      <div class="terms">
+        <input type="checkbox" id="signupTerms">
+        <span>I agree to the <a href="#" target="_blank">Terms</a> and <a href="#" target="_blank">Privacy Policy</a>.</span>
+      </div>
+
+      <button class="btn btn-block btn-lg" id="submitSignup">Create account</button>
+
+      <div class="auth-hint">
+        By signing up you'll receive a <b>6-digit verification code</b> by email.
+        You can verify now or later — your account is created immediately.
+      </div>
+    </div>
+
+    <!-- OTP FORM -->
+    <div id="otpForm" class="hidden">
+      <p class="muted" id="otpMsg" style="margin-bottom:12px"></p>
+      <label>Enter 6-digit code</label>
+      <input id="otpCode" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+      <button class="btn btn-block btn-lg" id="submitOtp">Verify</button>
+      <p style="margin-top:12px;text-align:center">
+        <button class="link-btn" id="resendOtp">Resend code</button>
+        &nbsp;·&nbsp;
+        <button class="link-btn" id="backToLoginFromOtp">Back to login</button>
+      </p>
+    </div>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <div id="forgotForm" class="hidden">
+      <p class="muted" id="forgotMsg" style="margin-bottom:12px">Enter your email to receive a 6-digit reset code.</p>
+      <label>Email</label>
+      <input id="forgotEmail" type="email" placeholder="you@example.com" autocomplete="email">
+      <button class="btn btn-block btn-lg" id="sendForgotCode">Send reset code</button>
+      <div id="forgotResetStep" class="hidden" style="margin-top:14px">
+        <label>6-digit reset code</label>
+        <input id="forgotCode" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000">
+        <label>New password</label>
+        <input id="forgotNewPw" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+        <button class="btn btn-block btn-lg" id="submitForgotReset">Reset password</button>
+      </div>
+      <p style="margin-top:12px;text-align:center">
+        <button class="link-btn" id="backToLoginFromForgot">Back to login</button>
+      </p>
+    </div>
+
     <p class="error" id="authError"></p>
   </div>
 </div>
 
+<!-- ================= MAIN SCRIPT ================= -->
 <script>
-  const $ = id => document.getElementById(id);
-  const ROLE_PAGES = {
-    customer: '/customer.html',
-    agency: '/agency.html',
-    guard: '/guard.html',
-    admin: '/admin.html'
-  };
-  const TOKEN_KEYS = {
-    customer: 'bmg_token',
-    agency: 'bmg_agency_token',
-    guard: 'bmg_guard_token',
-    admin: 'bmg_admin_token'
-  };
+const $ = id => document.getElementById(id);
 
-  let authMode = 'login';
+const ROLE_PAGES = {
+  customer: '/customer.html',
+  agency: '/agency.html',
+  guard: '/guard.html',
+  admin: '/admin.html'
+};
+const TOKEN_KEYS = {
+  customer: 'bmg_token',
+  agency: 'bmg_agency_token',
+  guard: 'bmg_guard_token',
+  admin: 'bmg_admin_token'
+};
 
-  // ---------- SPLASH INTRO ----------
-  function runSplash() {
-    const splash = $('splash');
-    const seen = sessionStorage.getItem('bmg_splash_seen');
-    const delay = seen ? 350 : 1650;
-    setTimeout(() => {
-      splash.classList.add('done');
-      sessionStorage.setItem('bmg_splash_seen', '1');
-      setTimeout(() => splash.remove(), 900);
-    }, delay);
-  }
+let authMode = 'login';
+let pendingOtpEmail = null;
+let pendingOtpRole = null;
+let pendingOtpToken = null;
 
-  // ---------- SCROLL REVEAL ----------
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-        observer.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12 });
+// ---------- SPLASH ----------
+function runSplash() {
+  const splash = $('splash');
+  if (!splash) return;
+  const seen = sessionStorage.getItem('bmg_splash_seen');
+  const delay = seen ? 350 : 1650;
+  setTimeout(() => {
+    splash.classList.add('done');
+    sessionStorage.setItem('bmg_splash_seen', '1');
+    setTimeout(() => splash.remove(), 900);
+  }, delay);
+}
 
-  function initReveal() {
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-  }
-
-  // ---------- AUTH ----------
-  function openAuth(mode = 'login') {
-    authMode = mode;
-    $('authModal').classList.remove('hidden');
-    $('authTitle').textContent = mode === 'login' ? 'Welcome back' : 'Create your account';
-    $('authSub').textContent = mode === 'login'
-      ? 'Log in to continue to your dashboard.'
-      : 'Sign up in under a minute.';
-    $('phoneWrap').classList.toggle('hidden', mode === 'login');
-    $('toggleAuth').textContent = mode === 'login'
-      ? 'New here? Create an account'
-      : 'Already have an account? Login';
-    $('submitAuth').textContent = mode === 'login' ? 'Login' : 'Create account';
-    $('authError').textContent = '';
-    setTimeout(() => $('username').focus(), 150);
-  }
-
-  ['navGetStarted', 'heroGetStarted', 'finalGetStarted'].forEach(id => {
-    if ($(id)) $(id).onclick = () => {
-      const existing = Object.keys(TOKEN_KEYS).find(r => localStorage.getItem(TOKEN_KEYS[r]));
-      if (existing) window.location.href = ROLE_PAGES[existing];
-      else openAuth('register');
-    };
+// ---------- REVEAL ----------
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
   });
+}, { threshold: 0.12 });
+function initReveal() { document.querySelectorAll('.reveal').forEach(el => observer.observe(el)); }
 
-  document.querySelectorAll('.tile[data-service]').forEach(t => {
-    t.onclick = () => {
-      const existing = Object.keys(TOKEN_KEYS).find(r => localStorage.getItem(TOKEN_KEYS[r]));
-      if (existing) window.location.href = ROLE_PAGES[existing] || '/customer.html';
-      else openAuth('register');
-    };
-  });
+// ---------- AUTH UI ----------
+function showPanel(panel) {
+  $('loginForm').classList.toggle('hidden', panel !== 'login');
+  $('signupForm').classList.toggle('hidden', panel !== 'signup');
+  $('otpForm').classList.toggle('hidden', panel !== 'otp');
+  $('forgotForm').classList.toggle('hidden', panel !== 'forgot');
+  $('authTabs').classList.toggle('hidden', panel === 'otp' || panel === 'forgot');
+  $('authError').textContent = '';
+}
 
-  $('closeAuth').onclick = () => $('authModal').classList.add('hidden');
-  $('toggleAuth').onclick = () => openAuth(authMode === 'login' ? 'register' : 'login');
+function openAuth(mode = 'login') {
+  authMode = mode;
+  $('authModal').classList.remove('hidden');
+  $('authTitle').textContent = mode === 'login' ? 'Welcome back' : 'Create your account';
+  $('authSub').textContent = mode === 'login'
+    ? 'Log in to continue to your dashboard.'
+    : 'Sign up in under a minute.';
+  document.querySelectorAll('.auth-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.mode === mode));
+  showPanel(mode);
+  setTimeout(() => $(mode === 'login' ? 'loginEmail' : 'signupName').focus(), 150);
+}
 
-  $('submitAuth').onclick = async () => {
-    const email = $('username').value.trim();
-    const password = $('password').value;
-    if (!email || !password) { $('authError').textContent = 'Enter username and password'; return; }
+document.querySelectorAll('.auth-tab').forEach(t => {
+  t.onclick = () => {
+    authMode = t.dataset.mode;
+    document.querySelectorAll('.auth-tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    $('authTitle').textContent = authMode === 'login' ? 'Welcome back' : 'Create your account';
+    $('authSub').textContent = authMode === 'login'
+      ? 'Log in to continue to your dashboard.' : 'Sign up in under a minute.';
+    showPanel(authMode);
+  };
+});
 
-    const body = { email, password };
-    if (authMode === 'register') {
-      body.role = 'customer';
-      body.phone = $('phone').value || undefined;
-    }
+$('closeAuth').onclick = () => $('authModal').classList.add('hidden');
 
-    const res = await fetch(`/api/auth/${authMode}`, {
+// Close modal on backdrop click or Esc
+$('authModal').addEventListener('click', (e) => {
+  if (e.target === $('authModal')) $('authModal').classList.add('hidden');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('authModal').classList.contains('hidden')) {
+    $('authModal').classList.add('hidden');
+  }
+});
+
+// Role picker
+document.querySelectorAll('.role-opt').forEach(r => {
+  r.onclick = () => {
+    document.querySelectorAll('.role-opt').forEach(x => x.classList.remove('active'));
+    r.classList.add('active');
+  };
+});
+function selectedRole() {
+  return document.querySelector('.role-opt.active')?.dataset.role || 'customer';
+}
+
+// Password strength meter
+$('signupPassword')?.addEventListener('input', e => {
+  const v = e.target.value;
+  let score = 0;
+  if (v.length >= 8) score++;
+  if (/[A-Z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  const bar = $('pwBar');
+  const colors = ['#DC2626', '#F59E0B', '#F59E0B', '#10B981', '#059669'];
+  bar.style.width = (score * 25) + '%';
+  bar.style.background = colors[score];
+});
+
+// ---------- AUTH ACTIONS ----------
+async function api(path, body) {
+  try {
+    const res = await fetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
-    const data = await res.json();
-    if (!res.ok) { $('authError').textContent = data.error || 'Login failed'; return; }
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    return { ok: false, status: 0, data: { error: 'Network error — check your connection' } };
+  }
+}
 
-    const actualRole = data.user.role;
-    const key = TOKEN_KEYS[actualRole] || 'bmg_token';
-    localStorage.setItem(key, data.token);
-    if (actualRole === 'customer') localStorage.setItem('bmg_user', JSON.stringify(data.user));
-    window.location.href = ROLE_PAGES[actualRole] || '/customer.html';
-  };
+function finishLogin(data) {
+  const role = data.user.role;
+  const key = TOKEN_KEYS[role] || 'bmg_token';
+  localStorage.setItem(key, data.token);
+  if (data.refresh) { localStorage.setItem('bmg_refresh', data.refresh); localStorage.setItem(key + '_refresh', data.refresh); }
+  localStorage.setItem('bmg_user', JSON.stringify(data.user));
+  window.location.href = ROLE_PAGES[role] || '/customer.html';
+}
 
-  ['username', 'password', 'phone'].forEach(id => {
-    $(id).addEventListener('keydown', e => {
-      if (e.key === 'Enter') $('submitAuth').click();
-    });
+function openOtpStep(email, devCode) {
+  pendingOtpEmail = email;
+  $('otpMsg').textContent = `We sent a 6-digit code to ${email}.` +
+    (devCode ? ` (dev code: ${devCode})` : '');
+  $('otpCode').value = '';
+  $('authTitle').textContent = 'Verify your email';
+  $('authSub').textContent = 'Enter the code we just sent.';
+  showPanel('otp');
+  $('otpCode').focus();
+}
+
+// ---------- LOGIN ----------
+$('submitLogin').onclick = async () => {
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  if (!email || !password) { $('authError').textContent = 'Enter email and password'; return; }
+  $('submitLogin').disabled = true;
+  const { ok, data } = await api('/api/auth/login', { email, password });
+  $('submitLogin').disabled = false;
+  if (data.needs_verification) {
+    const targetEmail = data.email || email;
+    const otpRes = await api('/api/auth/otp/send', { email: targetEmail, purpose: 'verify' });
+    openOtpStep(targetEmail, otpRes.data?.dev_code || data.dev_code);
+    return;
+  }
+  if (data.pending) {
+    openOtpStep(data.email || email, data.dev_code);
+    return;
+  }
+  if (!ok) { $('authError').textContent = data.error || 'Login failed'; return; }
+  finishLogin(data);
+};
+
+// ---------- SIGNUP ----------
+$('submitSignup').onclick = async () => {
+  const name = $('signupName').value.trim();
+  const email = $('signupEmail').value.trim();
+  const phone = $('signupPhone').value.trim();
+  const password = $('signupPassword').value;
+  const password2 = $('signupPassword2').value;
+
+  if (!name) { $('authError').textContent = 'Enter your name'; return; }
+  if (!email) { $('authError').textContent = 'Enter your email'; return; }
+  if (password.length < 8) { $('authError').textContent = 'Password must be at least 8 characters'; return; }
+  if (password !== password2) { $('authError').textContent = 'Passwords do not match'; return; }
+  if (!$('signupTerms').checked) { $('authError').textContent = 'Please accept the terms'; return; }
+
+  $('submitSignup').disabled = true;
+  const { ok, data } = await api('/api/auth/register', {
+    name, email, phone: phone || undefined, password, role: selectedRole()
   });
+  $('submitSignup').disabled = false;
 
-  // ---------- BOOT ----------
-  runSplash();
-  initReveal();
+  if (!ok) { $('authError').textContent = data.error || 'Signup failed'; return; }
+
+  if (data.pending || data.needs_verification) {
+    openOtpStep(data.email || email, data.dev_code);
+    return;
+  }
+  finishLogin(data);
+};
+
+// ---------- OTP ----------
+$('submitOtp').onclick = async () => {
+  const code = $('otpCode').value.trim();
+  if (!code || code.length !== 6) { $('authError').textContent = 'Enter the 6-digit code'; return; }
+  $('submitOtp').disabled = true;
+  const { ok, data } = await api('/api/auth/otp/verify', { email: pendingOtpEmail, code, purpose: 'verify' });
+  $('submitOtp').disabled = false;
+  if (!ok) { $('authError').textContent = data.error || 'Verification failed'; return; }
+  finishLogin(data);
+};
+
+$('resendOtp').onclick = async () => {
+  const { ok, data } = await api('/api/auth/otp/send', { email: pendingOtpEmail, purpose: 'verify' });
+  if (ok) $('otpMsg').textContent = 'Code resent.' + (data.dev_code ? ` (dev code: ${data.dev_code})` : '');
+  else $('authError').textContent = data.error || 'Could not resend';
+};
+
+$('backToLoginFromOtp').onclick = () => {
+  openAuth('login');
+};
+
+// Allow Enter to submit OTP
+$('otpCode').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('submitOtp').click();
+});
+
+// ---------- FORGOT PASSWORD ----------
+$('forgotPw').onclick = () => {
+  $('forgotEmail').value = $('loginEmail').value.trim();
+  $('forgotCode').value = '';
+  $('forgotNewPw').value = '';
+  $('forgotResetStep').classList.add('hidden');
+  $('forgotMsg').textContent = 'Enter your email to receive a 6-digit reset code.';
+  $('authTitle').textContent = 'Reset password';
+  $('authSub').textContent = 'We will email you a 6-digit code.';
+  showPanel('forgot');
+};
+
+$('sendForgotCode').onclick = async () => {
+  const email = $('forgotEmail').value.trim();
+  if (!email) { $('authError').textContent = 'Enter your email'; return; }
+  $('sendForgotCode').disabled = true;
+  const { ok, data } = await api('/api/auth/forgot/send', { email });
+  $('sendForgotCode').disabled = false;
+  if (!ok) { $('authError').textContent = data.error || 'Could not send reset code'; return; }
+  $('forgotMsg').textContent = 'If that email exists, a reset code was sent.' + (data.dev_code ? ` (dev code: ${data.dev_code})` : '');
+  $('forgotResetStep').classList.remove('hidden');
+};
+
+$('submitForgotReset').onclick = async () => {
+  const email = $('forgotEmail').value.trim();
+  const code = $('forgotCode').value.trim();
+  const newPassword = $('forgotNewPw').value;
+  if (!email || !code || newPassword.length < 8) {
+    $('authError').textContent = 'Enter email, 6-digit code, and new password (8+ chars)';
+    return;
+  }
+  $('submitForgotReset').disabled = true;
+  const { ok, data } = await api('/api/auth/forgot/reset', { email, code, newPassword });
+  $('submitForgotReset').disabled = false;
+  if (!ok) { $('authError').textContent = data.error || 'Password reset failed'; return; }
+  openAuth('login');
+  $('loginEmail').value = email;
+  $('authError').textContent = 'Password reset! You can now log in.';
+};
+
+$('backToLoginFromForgot').onclick = () => {
+  openAuth('login');
+};
+
+// ---------- GOOGLE ----------
+function initGoogle() {
+  if (!window.google?.accounts?.id || !window.GOOGLE_CLIENT_ID) return;
+  if (initGoogle._done) return;
+  initGoogle._done = true;
+  google.accounts.id.initialize({
+    client_id: window.GOOGLE_CLIENT_ID,
+    callback: async (response) => {
+      const { ok, data } = await api('/api/auth/google', {
+        id_token: response.credential,
+        role: selectedRole()
+      });
+      if (!ok) { $('authError').textContent = data.error || 'Google login failed'; return; }
+      finishLogin(data);
+    }
+  });
+}
+$('googleBtn').onclick = () => {
+  if (!window.google?.accounts?.id || !window.GOOGLE_CLIENT_ID) {
+    $('authError').textContent = 'Google login not configured. Check /api/config.';
+    return;
+  }
+  google.accounts.id.prompt();
+};
+
+// ---------- FACEBOOK ----------
+function initFacebook() {
+  if (!window.FB || !window.FACEBOOK_APP_ID) return;
+  if (initFacebook._done) return;
+  initFacebook._done = true;
+  FB.init({ appId: window.FACEBOOK_APP_ID, version: 'v19.0', cookie: true });
+}
+$('facebookBtn').onclick = () => {
+  if (!window.FB || !window.FACEBOOK_APP_ID) {
+    $('authError').textContent = 'Facebook login not configured. Check /api/config.';
+    return;
+  }
+  FB.login(async (res) => {
+    if (!res.authResponse) { $('authError').textContent = 'Facebook login cancelled'; return; }
+    const { ok, data } = await api('/api/auth/facebook', {
+      access_token: res.authResponse.accessToken,
+      role: selectedRole()
+    });
+    if (!ok) { $('authError').textContent = data.error || 'Facebook login failed'; return; }
+    finishLogin(data);
+  }, { scope: 'email,public_profile' });
+};
+
+// ---------- Entry points ----------
+['navGetStarted', 'heroGetStarted', 'finalGetStarted'].forEach(id => {
+  if ($(id)) $(id).onclick = () => {
+    const existing = Object.keys(TOKEN_KEYS).find(r => localStorage.getItem(TOKEN_KEYS[r]));
+    if (existing) window.location.href = ROLE_PAGES[existing];
+    else openAuth('register');
+  };
+});
+document.querySelectorAll('.tile[data-service]').forEach(t => {
+  t.onclick = () => {
+    const existing = Object.keys(TOKEN_KEYS).find(r => localStorage.getItem(TOKEN_KEYS[r]));
+    if (existing) window.location.href = ROLE_PAGES[existing] || '/customer.html';
+    else openAuth('register');
+  };
+});
+
+// Boot
+runSplash();
+initReveal();
 </script>
+
+<!-- ================= CONFIG LOADER (the ONLY place SDKs are loaded) ================= -->
+<script>
+  fetch('/api/config')
+    .then(r => r.json())
+    .then(c => {
+      window.GOOGLE_CLIENT_ID = c.google_client_id;
+      window.FACEBOOK_APP_ID = c.facebook_app_id;
+
+      if (window.GOOGLE_CLIENT_ID) {
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.onload = () => { if (typeof initGoogle === 'function') initGoogle(); };
+        s.onerror = () => console.error('Failed to load Google Identity Services');
+        document.head.appendChild(s);
+      }
+
+      if (window.FACEBOOK_APP_ID) {
+        const s = document.createElement('script');
+        s.src = 'https://connect.facebook.net/en_US/sdk.js';
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.onload = () => {
+          if (typeof initFacebook === 'function') initFacebook();
+          else if (window.FB) FB.init({ appId: window.FACEBOOK_APP_ID, version: 'v19.0', cookie: true });
+        };
+        s.onerror = () => console.error('Failed to load Facebook SDK');
+        document.head.appendChild(s);
+      }
+    })
+    .catch(err => console.error('Config load failed:', err));
+</script>
+
 <script src="bmg-logo.js"></script>
 </body>
 </html>

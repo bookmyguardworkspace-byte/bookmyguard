@@ -1,10 +1,31 @@
+/**
+ * Environment Variables:
+ *   DATABASE_URL          - PostgreSQL connection string
+ *   JWT_SECRET            - Long random secret for signing access JWTs
+ *   CORS_ORIGINS          - Comma-separated allowed origins (e.g. https://bookmyguard-production.up.railway.app)
+ *   BREVO_ENABLED         - Set to "true" to enable email delivery (otherwise dev_code is returned)
+ *   BREVO_API_KEY         - Brevo API key
+ *   BREVO_SENDER_EMAIL    - Brevo verified sender email
+ *   BREVO_SENDER_NAME     - Brevo sender display name
+ *   GMAIL_USER            - Optional Gmail SMTP fallback user
+ *   GMAIL_APP_PASSWORD    - Optional Gmail SMTP app password
+ *   GOOGLE_CLIENT_ID      - Optional Google OAuth client ID
+ *   FACEBOOK_APP_ID       - Optional Facebook OAuth app ID
+ *   FACEBOOK_APP_SECRET   - Optional Facebook OAuth app secret
+ *
+ * Odoo Note:
+ *   Odoo API integration is NOT active during pilot; it requires Odoo Custom plan
+ *   (external API) plus a sync module. Do not add Odoo API calls to server.js yet.
+ */
 require('dotenv').config();
+const crypto = require('crypto');
 const express = require('express');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 const path = require('path');
+const nodemailer = require('nodemailer');
 
 const app = express();
 const pool = new Pool({
@@ -15,10 +36,30 @@ const pool = new Pool({
 });
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+const NODE_ENV = process.env.NODE_ENV || 'development';
 const BREVO_ENABLED = process.env.BREVO_ENABLED === 'true';
 
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map(s => s.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+    if (NODE_ENV !== 'production' && allowedOrigins.length === 0) return callback(null, true);
+    return callback(new Error('Not allowed by CORS'));
+  }
+}));
+
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // ---------- HELPERS ----------
@@ -44,37 +85,95 @@ async function addEvent(bookingId, eventType, actorId, actorRole, metadata = {})
   } catch (e) { console.error('event error', e.message); }
 }
 
-// ---------- BREVO EMAIL (PAUSED BY DEFAULT) ----------
+// ---------- GMAIL SMTP MAILER ----------
+let mailer = null;
+function getMailer() {
+  if (mailer) return mailer;
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) return null;
+  mailer = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_APP_PASSWORD
+    }
+  });
+  return mailer;
+}
+
 async function sendEmail(to, subject, html) {
-  if (!BREVO_ENABLED) {
-    console.log(`[EMAIL PAUSED] to=${to} | subject=${subject}`);
-    return { paused: true };
-  }
-  if (!process.env.BREVO_API_KEY) {
-    console.log(`[EMAIL SKIPPED — no API key] to=${to} | subject=${subject}`);
+  const t = getMailer();
+  if (!t) {
+    console.log(`[EMAIL SKIPPED — Gmail not configured] to=${to} | subject=${subject}`);
     return { skipped: true };
   }
-  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': process.env.BREVO_API_KEY,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      sender: {
-        name: process.env.BREVO_SENDER_NAME || 'BookMyGuard',
-        email: process.env.BREVO_SENDER_EMAIL
-      },
-      to: [{ email: to }],
+  try {
+    const info = await t.sendMail({
+      from: `"BookMyGuard" <${process.env.GMAIL_USER}>`,
+      to,
       subject,
-      htmlContent: html
-    })
-  });
-  if (!res.ok) {
-    console.error('Brevo error:', await res.text());
-    return { error: true };
+      html
+    });
+    console.log(`[EMAIL SENT] to=${to} | id=${info.messageId}`);
+    return { sent: true, id: info.messageId };
+  } catch (e) {
+    console.error('Gmail send error:', e.message);
+    return { error: true, message: e.message };
   }
-  return { sent: true };
+}
+
+// ---------- AUTH HELPERS ----------
+function generateOtp() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function hashToken(t) {
+  return crypto.createHash('sha256').update(String(t)).digest('hex');
+}
+
+async function issueTokens(user) {
+  const access = jwt.sign(
+    { userId: user.id, role: user.role, email: user.email },
+    JWT_SECRET,
+    { expiresIn: '15m' }
+  );
+  const refresh = crypto.randomBytes(48).toString('hex');
+  await query(
+    `INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
+     VALUES ($1, $2, NOW() + INTERVAL '7 days')`,
+    [user.id, hashToken(refresh)]
+  );
+  return { access, refresh };
+}
+
+async function sendOtpEmail(email, code, purpose) {
+  const subjects = {
+    verify: 'Your BookMyGuard verification code',
+    signup: 'Your BookMyGuard verification code',
+    reset: 'BookMyGuard password reset code'
+  };
+  const subject = subjects[purpose] || 'Your BookMyGuard verification code';
+  const html = `<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;background:#fff;border-radius:12px">
+    <h2 style="color:#FF6A00;margin:0 0 12px">BookMyGuard</h2>
+    <p>Your verification code is:</p>
+    <p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#0D1117;text-align:center;
+       padding:16px;background:#FFF7F0;border-radius:8px;margin:16px 0">${code}</p>
+    <p style="color:#6B7280;font-size:13px">Valid for 10 minutes. If you didn't request this, ignore this email.</p>
+  </div>`;
+  return sendEmail(email, subject, html);
+}
+
+const rateLimitMap = new Map();
+function rateLimit(key, max, windowSec) {
+  const now = Date.now();
+  const windowMs = windowSec * 1000;
+  const entry = rateLimitMap.get(key);
+  if (!entry || now - entry.start > windowMs) {
+    rateLimitMap.set(key, { count: 1, start: now });
+    return true;
+  }
+  if (entry.count >= max) return false;
+  entry.count += 1;
+  return true;
 }
 
 // ---------- AUTH MIDDLEWARE ----------
@@ -96,32 +195,159 @@ function requireRole(...roles) {
   };
 }
 
+function issueToken(user) {
+  return jwt.sign({ userId: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+}
+
 // ---------- HEALTH ----------
 app.get('/health', (req, res) => res.json({ status: 'ok', time: new Date() }));
+
 app.get('/health/email', (req, res) => res.json({
-  brevo_enabled: BREVO_ENABLED,
-  api_key_set: !!process.env.BREVO_API_KEY,
-  sender_set: !!process.env.BREVO_SENDER_EMAIL
+  provider: 'gmail-smtp',
+  configured: !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+  user: process.env.GMAIL_USER
+    ? process.env.GMAIL_USER.replace(/(.{2}).+(@.*)/, '$1***$2')
+    : null
 }));
 
+// ---------- PUBLIC CONFIG ----------
+app.get('/api/config', async (req, res) => {
+  try {
+    const result = await query(`SELECT key, value FROM app_config`);
+    const cfg = {};
+    for (const row of result.rows) cfg[row.key] = row.value;
+    res.json({
+      google_client_id: process.env.GOOGLE_CLIENT_ID || null,
+      facebook_app_id: process.env.FACEBOOK_APP_ID || null,
+      email_configured: BREVO_ENABLED || !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+      node_env: NODE_ENV,
+      ...cfg
+    });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 // ============================================================
-// AUTH
+// OAUTH HELPERS
+// ============================================================
+async function verifyGoogleIdToken(idToken) {
+  const r = await fetch(
+    `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`
+  );
+  const data = await r.json();
+  if (!r.ok || data.error) throw new Error(data.error_description || 'Invalid Google token');
+  if (process.env.GOOGLE_CLIENT_ID && data.aud !== process.env.GOOGLE_CLIENT_ID) {
+    throw new Error('Google token audience mismatch');
+  }
+  if (data.email_verified !== 'true' && data.email_verified !== true) {
+    throw new Error('Google email not verified');
+  }
+  return {
+    id: data.sub,
+    email: data.email,
+    name: data.name || data.email.split('@')[0],
+    avatar: data.picture || null
+  };
+}
+
+async function verifyFacebookToken(accessToken) {
+  const appToken = `${process.env.FACEBOOK_APP_ID}|${process.env.FACEBOOK_APP_SECRET}`;
+  const dbg = await fetch(
+    `https://graph.facebook.com/debug_token?input_token=${encodeURIComponent(accessToken)}&access_token=${encodeURIComponent(appToken)}`
+  );
+  const dbgJson = await dbg.json();
+  if (!dbgJson.data || !dbgJson.data.is_valid) throw new Error('Invalid Facebook token');
+  if (process.env.FACEBOOK_APP_ID && dbgJson.data.app_id !== process.env.FACEBOOK_APP_ID) {
+    throw new Error('Facebook app mismatch');
+  }
+  const me = await fetch(
+    `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${encodeURIComponent(accessToken)}`
+  );
+  const profile = await me.json();
+  if (profile.error) throw new Error(profile.error.message);
+  if (!profile.email) throw new Error('Facebook account has no email');
+  return {
+    id: profile.id,
+    email: profile.email,
+    name: profile.name || profile.email.split('@')[0],
+    avatar: profile.picture?.data?.url || null
+  };
+}
+
+async function upsertOAuthUser(provider, profile, requestedRole) {
+  const idColumn = provider === 'google' ? 'google_id' : 'facebook_id';
+  const role = ['customer', 'agency', 'guard'].includes(requestedRole) ? requestedRole : 'customer';
+
+  // 1) Already linked
+  let found = await query(`SELECT * FROM users WHERE ${idColumn}=$1`, [profile.id]);
+  if (found.rows[0]) {
+    return { user: found.rows[0], isNew: false };
+  }
+
+  // 2) Existing email — link provider
+  found = await query(`SELECT * FROM users WHERE email=$1`, [profile.email]);
+  if (found.rows[0]) {
+    const u = found.rows[0];
+    await query(
+      `UPDATE users SET ${idColumn}=$1, avatar_url=COALESCE(avatar_url,$2),
+        name=COALESCE(name,$3), email_verified=TRUE WHERE id=$4`,
+      [profile.id, profile.avatar, profile.name, u.id]
+    );
+    return { user: { ...u, [idColumn]: profile.id, email_verified: true }, isNew: false };
+  }
+
+  // 3) Brand new user
+  const ins = await query(
+    `INSERT INTO users (email, password_hash, role, phone, name, avatar_url, email_verified, ${idColumn}, auth_provider)
+     VALUES ($1, NULL, $2, NULL, $3, $4, TRUE, $5, $6)
+     RETURNING id, email, role, name, avatar_url, email_verified`,
+    [profile.email, role, profile.name, profile.avatar, profile.id, provider]
+  );
+  await audit(ins.rows[0].id, role, `oauth_signup_${provider}`, 'user', ins.rows[0].id);
+  return { user: ins.rows[0], isNew: true };
+}
+
+// ============================================================
+// AUTH — LOCAL
 // ============================================================
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { email, password, phone } = req.body;
-    const role = 'customer';
-    if (!email || !password) return res.status(400).json({ error: 'Missing fields' });
+    if (!rateLimit(`register:${req.ip}`, 10, 600)) {
+      return res.status(429).json({ error: 'Too many registration attempts. Please try again later.' });
+    }
+    const { email, password, phone, name } = req.body;
+    const normEmail = String(email || '').trim().toLowerCase();
+    if (!normEmail || !password) return res.status(400).json({ error: 'Missing fields' });
+    if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+
+    const existing = await query(`SELECT id FROM users WHERE email=$1`, [normEmail]);
+    if (existing.rows[0]) return res.status(409).json({ error: 'Email already registered' });
+
     const hash = await bcrypt.hash(password, 10);
     const result = await query(
-      `INSERT INTO users (email, password_hash, role, phone) VALUES ($1,$2,$3,$4)
-       RETURNING id, email, role, phone`,
-      [email, hash, role, phone]
+      `INSERT INTO users (email, password_hash, role, phone, name, auth_provider, status, email_verified, consent_at)
+       VALUES ($1,$2,'customer',$3,$4,'local','unverified',false,NOW())
+       RETURNING id, email, role, phone, name, email_verified, status`,
+      [normEmail, hash, phone || null, name || null]
     );
     const user = result.rows[0];
-    const token = jwt.sign({ userId: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-    await audit(user.id, user.role, 'register', 'user', user.id);
-    res.json({ user, token });
+
+    const code = generateOtp();
+    await query(
+      `INSERT INTO otp_codes (email, code, purpose, expires_at, channel)
+       VALUES ($1,$2,'verify', NOW() + INTERVAL '10 minutes', 'email')`,
+      [normEmail, code]
+    );
+    await sendOtpEmail(normEmail, code, 'verify');
+    await audit(user.id, user.role, 'register_pending_otp', 'user', user.id);
+
+    res.json({
+      pending: true,
+      message: 'Verification code sent to email',
+      email: normEmail,
+      dev_code: BREVO_ENABLED ? undefined : code
+    });
   } catch (e) {
     if (e.code === '23505') return res.status(409).json({ error: 'Email already registered' });
     res.status(500).json({ error: e.message });
@@ -131,48 +357,307 @@ app.post('/api/auth/register', async (req, res) => {
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    const result = await query(`SELECT * FROM users WHERE email=$1`, [email]);
+    const normEmail = String(email || '').trim().toLowerCase();
+    if (!rateLimit(`login:${req.ip}:${normEmail}`, 8, 600)) {
+      return res.status(429).json({ error: 'Too many login attempts. Please try again later.' });
+    }
+
+    const result = await query(`SELECT * FROM users WHERE email=$1`, [normEmail]);
     const user = result.rows[0];
-    if (!user || !(await bcrypt.compare(password, user.password_hash)))
+    if (!user || !user.password_hash || !(await bcrypt.compare(String(password || ''), user.password_hash))) {
+      await audit(user ? user.id : null, user ? user.role : null, 'login_failed', 'user', user ? user.id : null, { email: normEmail });
       return res.status(401).json({ error: 'Invalid email or password' });
-    const token = jwt.sign({ userId: user.id, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ user: { id: user.id, email: user.email, role: user.role }, token });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+    }
+
+    if (user.status === 'unverified') {
+      return res.status(403).json({ error: 'Email not verified', needs_verification: true, email: user.email });
+    }
+    if (user.status === 'suspended') {
+      return res.status(403).json({ error: 'Account suspended' });
+    }
+
+    const { access, refresh } = await issueTokens(user);
+    await query(`UPDATE users SET last_login_at=NOW() WHERE id=$1`, [user.id]);
+    await audit(user.id, user.role, 'login_success', 'user', user.id);
+
+    res.json({
+      user: { id: user.id, email: user.email, role: user.role, phone: user.phone },
+      token: access,
+      refresh
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// ---------- OAUTH ENDPOINTS ----------
+app.post('/api/auth/google', async (req, res) => {
+  try {
+    const { id_token, role } = req.body;
+    if (!id_token) return res.status(400).json({ error: 'Missing Google id_token' });
+    const profile = await verifyGoogleIdToken(id_token);
+    const { user, isNew } = await upsertOAuthUser('google', profile, role);
+    const { access, refresh } = await issueTokens(user);
+    await audit(user.id, user.role, 'oauth_login_google', 'user', user.id);
+    res.json({
+      user: {
+        id: user.id, email: user.email, role: user.role,
+        name: user.name, avatar_url: user.avatar_url,
+        email_verified: true
+      },
+      token: access,
+      refresh,
+      is_new: isNew
+    });
+  } catch (e) { res.status(401).json({ error: e.message }); }
+});
+
+app.post('/api/auth/facebook', async (req, res) => {
+  try {
+    const { access_token, role } = req.body;
+    if (!access_token) return res.status(400).json({ error: 'Missing Facebook access_token' });
+    const profile = await verifyFacebookToken(access_token);
+    const { user, isNew } = await upsertOAuthUser('facebook', profile, role);
+    const { access, refresh } = await issueTokens(user);
+    await audit(user.id, user.role, 'oauth_login_facebook', 'user', user.id);
+    res.json({
+      user: {
+        id: user.id, email: user.email, role: user.role,
+        name: user.name, avatar_url: user.avatar_url,
+        email_verified: true
+      },
+      token: access,
+      refresh,
+      is_new: isNew
+    });
+  } catch (e) { res.status(401).json({ error: e.message }); }
+});
+
+// ---------- OTP ----------
 app.post('/api/auth/otp/send', async (req, res) => {
   try {
-    const { email } = req.body;
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    await query(
-      `INSERT INTO otp_codes (email, code, purpose, expires_at)
-       VALUES ($1,$2,'verify', NOW() + INTERVAL '10 minutes')`,
-      [email, code]
+    if (!rateLimit(`otp_send:${req.ip}`, 6, 600)) {
+      return res.status(429).json({ error: 'Too many OTP requests. Please try again later.' });
+    }
+    const { email, purpose = 'verify' } = req.body;
+    const normEmail = String(email || '').trim().toLowerCase();
+    if (!normEmail) return res.status(400).json({ error: 'Email required' });
+
+    const last = await query(
+      `SELECT created_at FROM otp_codes WHERE email=$1 ORDER BY created_at DESC LIMIT 1`,
+      [normEmail]
     );
-    await sendEmail(email, 'Your BookMyGuard OTP',
-      `<p>Your verification code is <b>${code}</b>. Valid for 10 minutes.</p>`);
-    res.json({ ok: true, dev_code: BREVO_ENABLED ? undefined : code });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+    if (last.rows[0]) {
+      const elapsedSec = (Date.now() - new Date(last.rows[0].created_at).getTime()) / 1000;
+      if (elapsedSec < 45) {
+        const wait = Math.ceil(45 - elapsedSec);
+        return res.status(429).json({ error: `Please wait ${wait}s before requesting another code`, wait });
+      }
+    }
+
+    const code = generateOtp();
+    await query(
+      `INSERT INTO otp_codes (email, code, purpose, expires_at, channel)
+       VALUES ($1,$2,$3, NOW() + INTERVAL '10 minutes', 'email')`,
+      [normEmail, code, purpose]
+    );
+    await sendOtpEmail(normEmail, code, purpose);
+
+    res.json({
+      ok: true,
+      dev_code: BREVO_ENABLED ? undefined : code
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.post('/api/auth/otp/verify', async (req, res) => {
   try {
-    const { email, code } = req.body;
+    const { email, code, purpose = 'verify' } = req.body;
+    const normEmail = String(email || '').trim().toLowerCase();
+    const normCode = String(code || '').trim();
+    if (!normEmail || !normCode) return res.status(400).json({ error: 'Email and code required' });
+
     const result = await query(
-      `SELECT * FROM otp_codes WHERE email=$1 AND code=$2 AND used=false AND expires_at > NOW()
+      `SELECT * FROM otp_codes WHERE email=$1 AND purpose=$2 AND used=false AND expires_at > NOW()
+       ORDER BY created_at DESC LIMIT 1`,
+      [normEmail, purpose]
+    );
+    const otp = result.rows[0];
+    if (!otp) return res.status(400).json({ error: 'Invalid or expired OTP' });
+
+    if (otp.attempts >= 5) {
+      await query(`UPDATE otp_codes SET used=true WHERE id=$1`, [otp.id]);
+      return res.status(429).json({ error: 'Too many failed attempts. Request a new code.' });
+    }
+
+    if (otp.code !== normCode) {
+      await query(`UPDATE otp_codes SET attempts = attempts + 1 WHERE id=$1`, [otp.id]);
+      return res.status(400).json({ error: 'Invalid OTP code' });
+    }
+
+    await query(`UPDATE otp_codes SET used=true WHERE id=$1`, [otp.id]);
+
+    const userRes = await query(`SELECT * FROM users WHERE email=$1`, [normEmail]);
+    let user = userRes.rows[0];
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    if (purpose === 'verify') {
+      const upd = await query(
+        `UPDATE users SET status='active', email_verified=true WHERE id=$1 RETURNING *`,
+        [user.id]
+      );
+      user = upd.rows[0];
+    }
+
+    const { access, refresh } = await issueTokens(user);
+    await audit(user.id, user.role, 'email_verified', 'user', user.id);
+
+    res.json({
+      ok: true,
+      user: { id: user.id, email: user.email, role: user.role },
+      token: access,
+      refresh
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ---------- REFRESH / ME / LOGOUT / FORGOT ----------
+app.post('/api/auth/refresh', async (req, res) => {
+  try {
+    const { refresh } = req.body;
+    if (!refresh) return res.status(400).json({ error: 'Refresh token required' });
+    const tokenHash = hashToken(refresh);
+
+    const rtRes = await query(
+      `SELECT * FROM refresh_tokens WHERE token_hash=$1 AND revoked=false AND expires_at > NOW()`,
+      [tokenHash]
+    );
+    const rt = rtRes.rows[0];
+    if (!rt) return res.status(401).json({ error: 'Invalid or expired refresh token' });
+
+    await query(`UPDATE refresh_tokens SET revoked=true WHERE id=$1`, [rt.id]);
+
+    const userRes = await query(
+      `SELECT id, email, role, phone, status FROM users WHERE id=$1`,
+      [rt.user_id]
+    );
+    const user = userRes.rows[0];
+    if (!user) return res.status(401).json({ error: 'User not found' });
+    if (user.status === 'suspended') return res.status(403).json({ error: 'Account suspended' });
+
+    const { access, refresh: newRefresh } = await issueTokens(user);
+    res.json({
+      token: access,
+      refresh: newRefresh,
+      user: { id: user.id, email: user.email, role: user.role, phone: user.phone }
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/auth/me', auth, async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT id, email, role, phone, email_verified, phone_verified, status FROM users WHERE id=$1`,
+      [req.user.userId]
+    );
+    if (!result.rows[0]) return res.status(404).json({ error: 'User not found' });
+    res.json(result.rows[0]);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/auth/logout', auth, async (req, res) => {
+  try {
+    const { refresh } = req.body || {};
+    if (refresh) {
+      await query(
+        `UPDATE refresh_tokens SET revoked=true WHERE token_hash=$1 AND user_id=$2`,
+        [hashToken(refresh), req.user.userId]
+      );
+    }
+    await audit(req.user.userId, req.user.role, 'logout', 'user', req.user.userId);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/auth/forgot/send', async (req, res) => {
+  try {
+    if (!rateLimit(`forgot_send:${req.ip}`, 5, 600)) {
+      return res.status(429).json({ error: 'Too many requests. Please try again later.' });
+    }
+    const normEmail = String(req.body.email || '').trim().toLowerCase();
+    if (normEmail) {
+      const userRes = await query(`SELECT id FROM users WHERE email=$1`, [normEmail]);
+      if (userRes.rows[0]) {
+        const code = generateOtp();
+        await query(
+          `INSERT INTO otp_codes (email, code, purpose, expires_at, channel)
+           VALUES ($1,$2,'reset', NOW() + INTERVAL '10 minutes', 'email')`,
+          [normEmail, code]
+        );
+        await sendOtpEmail(normEmail, code, 'reset');
+      }
+    }
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/auth/forgot/reset', async (req, res) => {
+  try {
+    const { email, code, newPassword } = req.body;
+    const normEmail = String(email || '').trim().toLowerCase();
+    const normCode = String(code || '').trim();
+    if (!normEmail || !normCode || !newPassword) return res.status(400).json({ error: 'Missing fields' });
+    if (newPassword.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+
+    const otpRes = await query(
+      `SELECT * FROM otp_codes WHERE email=$1 AND purpose='reset' AND used=false AND expires_at > NOW()
+       ORDER BY created_at DESC LIMIT 1`,
+      [normEmail]
+    );
+    const otp = otpRes.rows[0];
+    if (!otp) return res.status(400).json({ error: 'Invalid or expired code' });
+    if (otp.attempts >= 5) {
+      await query(`UPDATE otp_codes SET used=true WHERE id=$1`, [otp.id]);
+      return res.status(429).json({ error: 'Too many failed attempts. Request a new code.' });
+    }
+    if (otp.code !== normCode) {
+      await query(`UPDATE otp_codes SET attempts = attempts + 1 WHERE id=$1`, [otp.id]);
+      return res.status(400).json({ error: 'Invalid code' });
+    }
+
+    await query(`UPDATE otp_codes SET used=true WHERE id=$1`, [otp.id]);
+    const hash = await bcrypt.hash(newPassword, 10);
+    const userRes = await query(
+      `UPDATE users SET password_hash=$1 WHERE email=$2 RETURNING id`,
+      [hash, normEmail]
+    );
+    if (userRes.rows[0]) {
+      await query(`UPDATE refresh_tokens SET revoked=true WHERE user_id=$1`, [userRes.rows[0].id]);
+      await audit(userRes.rows[0].id, 'user', 'password_reset', 'user', userRes.rows[0].id);
+    }
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ---------- PASSWORD RESET ----------
+app.post('/api/auth/password/reset', async (req, res) => {
+  try {
+    const { email, code, new_password } = req.body;
+    if (!email || !code || !new_password) return res.status(400).json({ error: 'Missing fields' });
+    if (new_password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+
+    const result = await query(
+      `SELECT * FROM otp_codes WHERE email=$1 AND code=$2 AND purpose='reset' AND used=false AND expires_at > NOW()
        ORDER BY created_at DESC LIMIT 1`,
       [email, code]
     );
-    if (!result.rows[0]) return res.status(400).json({ error: 'Invalid or expired OTP' });
+    if (!result.rows[0]) return res.status(400).json({ error: 'Invalid or expired code' });
+
+    const hash = await bcrypt.hash(new_password, 10);
+    await query(`UPDATE users SET password_hash=$1 WHERE email=$2`, [hash, email]);
     await query(`UPDATE otp_codes SET used=true WHERE id=$1`, [result.rows[0].id]);
+    await audit(null, 'system', 'password_reset', 'user', null, { email });
+
     res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 // ============================================================
@@ -208,9 +693,7 @@ app.post('/api/agencies/onboard', auth, requireRole('agency'), async (req, res) 
     );
     await audit(req.user.userId, 'agency', 'onboard_agency', 'agency', result.rows[0].id);
     res.json(result.rows[0]);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.get('/api/agencies/me', auth, requireRole('agency'), async (req, res) => {
@@ -229,7 +712,6 @@ app.get('/api/agencies/requests', auth, requireRole('agency'), async (req, res) 
     if (a.licence_valid_until && new Date(a.licence_valid_until) < new Date())
       return res.json({ blocked: true, reason: 'Licence expired', requests: [] });
 
-    // Eligible agencies see matching/requested bookings (excluding already accepted by others)
     const result = await query(
       `SELECT b.*, u.email AS customer_email
        FROM bookings b JOIN users u ON b.customer_id=u.id
@@ -353,12 +835,10 @@ app.post('/api/agencies/bookings/:id/replace', auth, requireRole('agency'), asyn
 app.post('/api/bookings', auth, requireRole('customer'), async (req, res) => {
   try {
     const { service_type, location, lat, lng, scheduled_at, duration_hours, guard_count, notes, guard_pref, destination } = req.body;
-// include lat, lng, notes, guard_pref, destination in INSERT columns
     if (!service_type || !location || !scheduled_at)
       return res.status(400).json({ error: 'Service, location and schedule required' });
 
     const ref = 'BMG-' + Date.now().toString().slice(-8);
-    // Simple transparent price calculation
     const baseRates = { event: 1200, personal: 900, corporate: 1100, society: 800, instant: 1500 };
     const hourly = baseRates[service_type] || 1000;
     const total = hourly * (duration_hours || 4) * (guard_count || 1);
@@ -487,6 +967,54 @@ app.post('/api/bookings/:id/sos', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+app.post('/api/bookings/:id/rate', auth, requireRole('customer'), async (req, res) => {
+  try {
+    const stars = parseInt(req.body.stars, 10);
+    const comment = req.body.comment ? String(req.body.comment).trim() : null;
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+      return res.status(400).json({ error: 'Stars must be an integer between 1 and 5' });
+    }
+
+    const bRes = await query(`SELECT id, customer_id, status FROM bookings WHERE id=$1`, [req.params.id]);
+    const booking = bRes.rows[0];
+    if (!booking) return res.status(404).json({ error: 'Booking not found' });
+    if (booking.customer_id !== req.user.userId) return res.status(403).json({ error: 'Forbidden' });
+    if (booking.status !== 'completed') return res.status(400).json({ error: 'Can only rate completed bookings' });
+
+    await query(
+      `INSERT INTO ratings (booking_id, customer_id, stars, comment)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (booking_id) DO UPDATE SET stars=EXCLUDED.stars, comment=EXCLUDED.comment`,
+      [booking.id, req.user.userId, stars, comment]
+    );
+    await audit(req.user.userId, 'customer', 'rate_booking', 'booking', booking.id, { stars });
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/bookings/:id/location', auth, requireRole('guard'), async (req, res) => {
+  try {
+    const { lat, lng, accuracy } = req.body || {};
+    if (lat == null || lng == null) return res.status(400).json({ error: 'lat and lng required' });
+    await query(
+      `INSERT INTO booking_locations (booking_id, guard_user_id, lat, lng, accuracy)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [req.params.id, req.user.userId, Number(lat), Number(lng), accuracy != null ? Number(accuracy) : null]
+    );
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/bookings/:id/location', auth, async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT * FROM booking_locations WHERE booking_id=$1 ORDER BY created_at DESC LIMIT 1`,
+      [req.params.id]
+    );
+    res.json(result.rows[0] || null);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // ============================================================
 // GUARD
 // ============================================================
@@ -506,12 +1034,14 @@ app.get('/api/guards/jobs', auth, requireRole('guard'), async (req, res) => {
 
 app.post('/api/guards/jobs/:id/accept', auth, requireRole('guard'), async (req, res) => {
   try {
+    const arrival_code = String(Math.floor(1000 + Math.random() * 9000));
     const result = await query(
-      `UPDATE bookings SET status='confirmed', updated_at=NOW()
-       WHERE id=$1 AND status='guard_assigned' RETURNING *`, [req.params.id]
+      `UPDATE bookings SET status='confirmed', arrival_code=$1, updated_at=NOW()
+       WHERE id=$2 AND status='guard_assigned' RETURNING *`,
+      [arrival_code, req.params.id]
     );
     if (!result.rows[0]) return res.status(404).json({ error: 'Job not available' });
-    await addEvent(req.params.id, 'guard_confirmed', req.user.userId, 'guard');
+    await addEvent(req.params.id, 'guard_confirmed', req.user.userId, 'guard', { arrival_code });
     res.json(result.rows[0]);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -520,7 +1050,6 @@ app.post('/api/guards/jobs/:id/decline', auth, requireRole('guard'), async (req,
   try {
     const { reason } = req.body;
     await addEvent(req.params.id, 'guard_declined', req.user.userId, 'guard', { reason });
-    // Alert agency for replacement
     await audit(req.user.userId, 'guard', 'decline_job', 'booking', req.params.id, { reason });
     res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -627,12 +1156,12 @@ app.get('/api/admin/audit', auth, requireRole('admin'), async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-
 // ---------- ADMIN: USERS & ROLES ----------
 app.get('/api/admin/users', auth, requireRole('admin'), async (req, res) => {
   try {
     const result = await query(
-      `SELECT id, email, role, phone, created_at FROM users ORDER BY created_at DESC`
+      `SELECT id, email, role, phone, name, avatar_url, email_verified, auth_provider, created_at
+       FROM users ORDER BY created_at DESC`
     );
     res.json(result.rows);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -640,13 +1169,14 @@ app.get('/api/admin/users', auth, requireRole('admin'), async (req, res) => {
 
 app.post('/api/admin/users', auth, requireRole('admin'), async (req, res) => {
   try {
-    const { email, password, role, phone } = req.body;
+    const { email, password, role, phone, name } = req.body;
     if (!email || !password || !role) return res.status(400).json({ error: 'Missing fields' });
     const hash = await bcrypt.hash(password, 10);
     const result = await query(
-      `INSERT INTO users (email, password_hash, role, phone) VALUES ($1,$2,$3,$4)
-       RETURNING id, email, role, phone`,
-      [email, hash, role, phone || null]
+      `INSERT INTO users (email, password_hash, role, phone, name, auth_provider, email_verified)
+       VALUES ($1,$2,$3,$4,$5,'local',TRUE)
+       RETURNING id, email, role, phone, name`,
+      [email, hash, role, phone || null, name || null]
     );
     await audit(req.user.userId, 'admin', 'create_user', 'user', result.rows[0].id, { role });
     res.json(result.rows[0]);
@@ -659,7 +1189,7 @@ app.post('/api/admin/users', auth, requireRole('admin'), async (req, res) => {
 app.post('/api/admin/users/:id/role', auth, requireRole('admin'), async (req, res) => {
   try {
     const { role, reason } = req.body;
-    if (!['customer','agency','guard','admin'].includes(role))
+    if (!['customer', 'agency', 'guard', 'admin'].includes(role))
       return res.status(400).json({ error: 'Invalid role' });
     const result = await query(
       `UPDATE users SET role=$1 WHERE id=$2 RETURNING id, email, role`,
@@ -682,6 +1212,42 @@ app.get('/api/admin/guards', auth, requireRole('admin'), async (req, res) => {
        ORDER BY g.created_at DESC`
     );
     res.json(result.rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ---------- ADMIN: SETTLEMENTS & CONFIG ----------
+app.post('/api/admin/settlements/:bookingId/record', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const { reference } = req.body || {};
+    const bRes = await query(`SELECT * FROM bookings WHERE id=$1`, [req.params.bookingId]);
+    const b = bRes.rows[0];
+    if (!b) return res.status(404).json({ error: 'Booking not found' });
+
+    await query(
+      `INSERT INTO settlements (booking_id, gross_amount, bmg_fee, agency_payable, status, paid_at, reference, recorded_by)
+       VALUES ($1, $2, $3, $4, 'paid', NOW(), $5, $6)
+       ON CONFLICT (booking_id) DO UPDATE
+         SET status='paid', paid_at=NOW(), reference=EXCLUDED.reference, recorded_by=EXCLUDED.recorded_by`,
+      [b.id, b.price_total || 0, b.bmg_fee || 0, b.agency_payable || 0, reference || null, req.user.userId]
+    );
+    await audit(req.user.userId, 'admin', 'record_settlement', 'booking', b.id, { reference });
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/admin/config', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const entries = Object.entries(req.body || {});
+    for (const [key, value] of entries) {
+      await query(
+        `INSERT INTO app_config (key, value, updated_by, updated_at)
+         VALUES ($1, $2::jsonb, $3, NOW())
+         ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_by=EXCLUDED.updated_by, updated_at=NOW()`,
+        [key, JSON.stringify(value), req.user.userId]
+      );
+    }
+    await audit(req.user.userId, 'admin', 'update_config', 'app_config', null, { keys: entries.map(([k]) => k) });
+    res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

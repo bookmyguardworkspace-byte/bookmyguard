@@ -647,6 +647,14 @@
   const $ = id => document.getElementById(id);
   const token = localStorage.getItem('bmg_token');
   if (!token) window.location.href = '/';
+  (async () => {
+    try {
+      const meRes = await fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } });
+      if (!meRes.ok) { localStorage.clear(); window.location.href = '/'; return; }
+      const me = await meRes.json();
+      if (me.role !== 'customer') { window.location.href = '/'; }
+    } catch {}
+  })();
 
   const authHeaders = () => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` });
   const BASE_RATES = { event: 1200, personal: 900, corporate: 1100, society: 800, instant: 1500 };
@@ -1123,10 +1131,22 @@
     };
   });
   $('closeRating').onclick = () => $('ratingModal').classList.add('hidden');
-  $('submitRating').onclick = () => {
+  $('submitRating').onclick = async () => {
     if (!selectedStars) return alert('Pick a star rating');
-    alert(`Thanks! ${selectedStars}-star rating submitted.`);
+    const comment = $('ratingComment').value.trim();
+    const res = await fetch(`/api/bookings/${currentBookingForRating}/rate`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ stars: selectedStars, comment })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.error || 'Could not submit rating');
+      return;
+    }
+    alert(`Thanks! ${selectedStars}-star rating saved.`);
     $('ratingModal').classList.add('hidden');
+    loadBookings();
   };
 
   // HELP

@@ -809,6 +809,16 @@
   const $ = id => document.getElementById(id);
   let token = localStorage.getItem('bmg_admin_token');
   const headers = () => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` });
+  if (token) {
+    (async () => {
+      try {
+        const meRes = await fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (!meRes.ok) { localStorage.clear(); window.location.href = '/'; return; }
+        const me = await meRes.json();
+        if (me.role !== 'admin') { window.location.href = '/'; }
+      } catch {}
+    })();
+  }
 
   // ---------- SPLASH ----------
   function runSplash() {
@@ -1222,9 +1232,27 @@
           <div class="money-box"><div class="lbl">BMG fee</div><div class="val">₹${b.bmg_fee || 0}</div></div>
           <div class="money-box"><div class="lbl">Agency payable</div><div class="val">₹${b.agency_payable || 0}</div></div>
         </div>
+        <button class="btn btn-sm" style="margin-top:10px" onclick="recordSettlement(${b.id})">Record payment</button>
       </div>
     `).join('') : emptyState('No completed bookings yet', 'Settlement statements will appear after completed jobs.');
   }
+
+  window.recordSettlement = async (bookingId) => {
+    const reference = prompt('Enter payment / UTR reference:');
+    if (reference === null) return;
+    const res = await fetch(`/api/admin/settlements/${bookingId}/record`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ reference })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      alert(err.error || 'Failed to record settlement');
+      return;
+    }
+    alert('Settlement recorded.');
+    loadSettlements();
+  };
 
   // ---------- INCIDENTS ----------
   async function loadIncidents() {
@@ -1265,14 +1293,19 @@
   }
 
   // ---------- PLATFORM CONTROLS ----------
-  function initControls() {
+  async function initControls() {
+    let serverCfg = {};
+    try {
+      const res = await fetch('/api/config');
+      if (res.ok) serverCfg = await res.json();
+    } catch {}
     const defaults = {
-      feePct: localStorage.getItem('bmg_fee_pct') || '12',
-      serviceAreas: localStorage.getItem('bmg_areas') || 'Bengaluru Urban, Bengaluru Rural',
-      categories: localStorage.getItem('bmg_categories') || 'event, personal, corporate, society, instant',
-      hours: localStorage.getItem('bmg_hours') || '00:00-23:59',
-      cancel24: localStorage.getItem('bmg_cancel24') || '100',
-      cancel12: localStorage.getItem('bmg_cancel12') || '50'
+      feePct: serverCfg.fee_pct ?? '12',
+      serviceAreas: Array.isArray(serverCfg.service_areas) ? serverCfg.service_areas.join(', ') : (serverCfg.service_areas ?? 'Bengaluru Urban, Bengaluru Rural'),
+      categories: Array.isArray(serverCfg.categories) ? serverCfg.categories.join(', ') : (serverCfg.categories ?? 'event, personal, corporate, society, instant'),
+      hours: serverCfg.hours ?? '00:00-23:59',
+      cancel24: serverCfg.cancel_24h_pct ?? '100',
+      cancel12: serverCfg.cancel_12h_pct ?? '50'
     };
     $('controlsBox').innerHTML = `
       <label>Platform fee %</label>
@@ -1288,15 +1321,26 @@
         <div><label>Refund % 12–24h</label><input id="ctrlCancel12" type="number" value="${defaults.cancel12}"></div>
       </div>
       <button class="btn" id="saveControls">Save Controls</button>
-      <p class="success hidden" id="controlsSaved">Saved locally. Hook to server config when ready.</p>
+      <p class="success hidden" id="controlsSaved">Saved to server config.</p>
     `;
-    $('saveControls').onclick = () => {
-      localStorage.setItem('bmg_fee_pct', $('ctrlFee').value);
-      localStorage.setItem('bmg_areas', $('ctrlAreas').value);
-      localStorage.setItem('bmg_categories', $('ctrlCategories').value);
-      localStorage.setItem('bmg_hours', $('ctrlHours').value);
-      localStorage.setItem('bmg_cancel24', $('ctrlCancel24').value);
-      localStorage.setItem('bmg_cancel12', $('ctrlCancel12').value);
+    $('saveControls').onclick = async () => {
+      const payload = {
+        fee_pct: Number($('ctrlFee').value),
+        service_areas: $('ctrlAreas').value.split(',').map(s => s.trim()).filter(Boolean),
+        categories: $('ctrlCategories').value.split(',').map(s => s.trim()).filter(Boolean),
+        hours: $('ctrlHours').value,
+        cancel_24h_pct: Number($('ctrlCancel24').value),
+        cancel_12h_pct: Number($('ctrlCancel12').value)
+      };
+      const res = await fetch('/api/admin/config', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        alert('Failed to save config');
+        return;
+      }
       $('controlsSaved').classList.remove('hidden');
       setTimeout(() => $('controlsSaved').classList.add('hidden'), 2500);
     };

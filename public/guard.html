@@ -560,6 +560,16 @@
 <script>
   const $ = id => document.getElementById(id);
   let token = localStorage.getItem('bmg_guard_token');
+  if (token) {
+    (async () => {
+      try {
+        const meRes = await fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (!meRes.ok) { localStorage.clear(); window.location.href = '/'; return; }
+        const me = await meRes.json();
+        if (me.role !== 'guard') { window.location.href = '/'; }
+      } catch {}
+    })();
+  }
   const headers = () => ({ 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` });
 
   let allJobs = [];
@@ -670,6 +680,7 @@
   }));
 
   $('logoutBtn').onclick = () => {
+    if (locationTimer) { clearInterval(locationTimer); locationTimer = null; }
     localStorage.removeItem('bmg_guard_token');
     localStorage.removeItem('bmg_guard_email');
     window.location.href = '/';
@@ -697,6 +708,38 @@
     setInterval(loadJobs, 30000);
   }
 
+  // ---------- LIVE LOCATION TRACKING ----------
+  let locationTimer = null;
+  let locationBookingId = null;
+  function syncLocationTracking() {
+    const inProg = allJobs.find(j => j.status === 'in_progress');
+    if (inProg) {
+      if (locationBookingId !== inProg.id) {
+        if (locationTimer) clearInterval(locationTimer);
+        locationBookingId = inProg.id;
+        const sendLoc = () => {
+          navigator.geolocation?.getCurrentPosition((pos) => {
+            fetch(`/api/bookings/${inProg.id}/location`, {
+              method: 'POST',
+              headers: headers(),
+              body: JSON.stringify({
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+                accuracy: pos.coords.accuracy
+              })
+            }).catch(() => {});
+          });
+        };
+        sendLoc();
+        locationTimer = setInterval(sendLoc, 60000);
+      }
+    } else if (locationTimer) {
+      clearInterval(locationTimer);
+      locationTimer = null;
+      locationBookingId = null;
+    }
+  }
+
   // ---------- LOAD JOBS ----------
   async function loadJobs() {
     const res = await fetch('/api/guards/jobs', { headers: headers() });
@@ -707,6 +750,7 @@
     renderHistory();
     renderProfile();
     renderActiveBanner();
+    syncLocationTracking();
   }
 
   function renderActiveBanner() {
