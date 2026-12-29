@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — BookMyGuard</title>
+  <style>
+    :root {
+      --bg: #0D1117;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --orange: #FF6A00;
+      --orange-dark: #E55A00;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #0D1117 0%, #161B22 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; color: #fff;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 20px; }
+    .brand span { color: var(--orange); }
+    .back-btn {
+      color: #fff; text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 8px 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px;
+      transition: border-color .2s, background .2s;
+    }
+    .back-btn:hover { border-color: var(--orange); background: rgba(255,106,0,0.12); }
+    .doc {
+      background: var(--card); border-radius: 16px; padding: 36px 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: #EFF6FF; color: #1D4ED8; font-size: 11px; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    h1 { font-family: Georgia, serif; font-size: 30px; margin-bottom: 6px; color: #0D1117; }
+    .updated { color: var(--muted); font-size: 13px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 17px; margin: 22px 0 8px; color: #0D1117; }
+    p, li { font-size: 14.5px; line-height: 1.7; color: #374151; margin-bottom: 10px; }
+    ul { padding-left: 20px; margin-bottom: 12px; }
+    .footer-links { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; gap: 18px; font-size: 13.5px; }
+    .footer-links a { color: var(--orange-dark); text-decoration: underline; }
+    @media (max-width: 600px) { .doc { padding: 24px 18px; } h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="/">
+        <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 14H62C74 14 82 22 82 34C82 44 75 51 66 53C77 55 85 63 85 74C85 86 75 93 62 93H24V78H40V29H24V14Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+          <circle cx="56" cy="36" r="7" fill="#FF6A00"/>
+          <path d="M40 53H60C68 53 73 58 73 65C73 72 68 77 60 77H40V53Z" stroke="#FF6A00" stroke-width="8" stroke-linejoin="round"/>
+        </svg>
+        BookMy<span>Guard</span>
+      </a>
+      <a class="back-btn" href="/">← Back to Home</a>
+    </div>
+
+    <div class="doc">
+      <span class="badge">Data &amp; Privacy</span>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Effective Date: December 2026 · Bengaluru Pilot Edition</p>
+
+      <h2>1. Information We Collect</h2>
+      <ul>
+        <li><strong>Account Data:</strong> Name, email address, phone number, role, hashed password, and consent timestamp.</li>
+        <li><strong>Agency &amp; Guard Verification Data:</strong> PSARA licence numbers, issuing authority, territory, and guard skill profiles.</li>
+        <li><strong>Booking &amp; Location Data:</strong> Service address/coordinates, booking timestamps, arrival codes, and live guard GPS pings while a shift is <code>in_progress</code>.</li>
+        <li><strong>Security &amp; Audit Logs:</strong> Login timestamps, OTP verification attempts, hashed refresh tokens, and immutable booking/admin audit trails.</li>
+      </ul>
+
+      <h2>2. How We Use Your Data</h2>
+      <ul>
+        <li>To verify your identity via email OTP and secure your sessions.</li>
+        <li>To match customer bookings with PSARA-verified agencies and notify nearby available guards.</li>
+        <li>To provide live shift tracking, SOS incident response, ratings, and settlement records.</li>
+      </ul>
+
+      <h2>3. Third-Party Services</h2>
+      <p>We use trusted infrastructure providers to operate BookMyGuard, including PostgreSQL hosting (Railway), transactional email delivery (Brevo / Gmail SMTP), and optional OAuth sign-in (Google Identity Services and Meta/Facebook Login) when enabled.</p>
+
+      <h2>4. Browser Storage</h2>
+      <p>Our web dashboards store JWT access/refresh tokens and basic session preferences in your browser's <code>localStorage</code> and <code>sessionStorage</code>. Logging out or clearing site data removes these tokens.</p>
+
+      <h2>5. Data Retention &amp; Your Rights</h2>
+      <p>We retain booking and audit records as required for safety, dispute resolution, and regulatory compliance. You may request access, correction, or deletion of your personal account data by contacting BookMyGuard support.</p>
+
+      <div class="footer-links">
+        <a href="/terms.html">Terms of Service</a>
+        <a href="/">Return to BookMyGuard</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

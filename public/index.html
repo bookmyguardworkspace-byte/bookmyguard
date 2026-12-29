@@ -573,6 +573,18 @@
       animation:bmgPanelIn .24s cubic-bezier(.22,1,.36,1) both;
     }
     .google-fallback { display:flex; justify-content:center; margin-top:6px; }
+    .signup-steps { display:flex; align-items:center; gap:6px; margin-bottom:16px; }
+    .signup-step {
+      flex:1; text-align:center; font-size:11px; font-weight:700; padding:6px 4px;
+      border-radius:8px; background:#F3F4F6; color:var(--muted); transition:all .2s;
+    }
+    .signup-step.active { background:#FFF7ED; color:var(--orange-dark); border:1px solid rgba(255,106,0,.35); }
+    .signup-step.done { background:#ECFDF5; color:#047857; }
+    .verified-pill {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:8px 12px; background:#ECFDF5; border:1px solid #A7F3D0; color:#065F46;
+      border-radius:10px; font-size:12.5px; font-weight:600; margin-bottom:14px;
+    }
 
     .divider {
       display:flex; align-items:center; gap:10px; margin:6px 0 14px;
@@ -805,7 +817,7 @@
 
 <footer class="landing-footer">
   <div>BookMyGuard — Your Safety. Our Priority.</div>
-  <div class="muted" style="margin-top:6px">PSARA-verified marketplace · Draft pilot · Not legal advice</div>
+  <div class="muted" style="margin-top:6px">PSARA-verified marketplace · Bengaluru Pilot · <a href="/terms.html" style="color:var(--orange);text-decoration:underline">Terms of Service</a> · <a href="/privacy.html" style="color:var(--orange);text-decoration:underline">Privacy Policy</a></div>
 </footer>
 
 <!-- ================= AUTH MODAL ================= -->
@@ -860,41 +872,70 @@
       </p>
     </div>
 
-    <!-- SIGNUP FORM -->
+    <!-- SIGNUP FORM (3-Phase) -->
     <div id="signupForm" class="hidden">
-      <label>Full name</label>
-      <input id="signupName" type="text" placeholder="Your name" autocomplete="name">
-
-      <label>Email</label>
-      <input id="signupEmail" type="email" placeholder="you@example.com" autocomplete="email">
-
-      <label>Phone (optional)</label>
-      <input id="signupPhone" type="tel" placeholder="+91 98xxxxxxxx" autocomplete="tel">
-
-      <label>I am a…</label>
-      <div class="role-grid" id="roleGrid">
-        <div class="role-opt active" data-role="customer">Customer<br><small>Book security</small></div>
-        <div class="role-opt" data-role="agency">Agency<br><small>Provide guards</small></div>
-        <div class="role-opt" data-role="guard">Guard<br><small>Work shifts</small></div>
+      <div class="signup-steps">
+        <div class="signup-step active" id="stepInd1">1. Email</div>
+        <div class="signup-step" id="stepInd2">2. Verify OTP</div>
+        <div class="signup-step" id="stepInd3">3. Account</div>
       </div>
 
-      <label>Password</label>
-      <input id="signupPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
-      <div class="pw-strength"><span id="pwBar"></span></div>
-
-      <label>Confirm password</label>
-      <input id="signupPassword2" type="password" placeholder="Repeat password" autocomplete="new-password">
-
-      <div class="terms">
-        <input type="checkbox" id="signupTerms">
-        <span>I agree to the <a href="#" target="_blank">Terms</a> and <a href="#" target="_blank">Privacy Policy</a>.</span>
+      <!-- Phase 1: Email -->
+      <div id="signupPhase1">
+        <label>Email address</label>
+        <input id="signupEmail" type="email" placeholder="you@example.com" autocomplete="email">
+        <button class="btn btn-block btn-lg" id="signupSendOtp" type="button">Send Verification Code</button>
+        <div class="auth-hint">
+          Step 1: Enter your email to receive a <b>6-digit verification code</b> before creating your account.
+        </div>
       </div>
 
-      <button class="btn btn-block btn-lg" id="submitSignup">Create account</button>
+      <!-- Phase 2: Verify OTP -->
+      <div id="signupPhase2" class="hidden">
+        <p class="muted" id="signupOtpMsg" style="margin-bottom:12px"></p>
+        <label>Enter 6-digit code</label>
+        <input id="signupOtpCode" class="otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+        <button class="btn btn-block btn-lg" id="signupVerifyOtp" type="button">Verify Email</button>
+        <p style="margin-top:12px;text-align:center">
+          <button class="link-btn" id="signupResendOtp" type="button">Resend code</button>
+          &nbsp;·&nbsp;
+          <button class="link-btn" id="signupChangeEmail" type="button">Change email</button>
+        </p>
+      </div>
 
-      <div class="auth-hint">
-        By signing up you'll receive a <b>6-digit verification code</b> by email.
-        You can verify now or later — your account is created immediately.
+      <!-- Phase 3: Remaining Profile & Password -->
+      <div id="signupPhase3" class="hidden">
+        <div class="verified-pill">
+          <span id="verifiedEmailText">✓ Email verified</span>
+          <button class="link-btn" id="signupResetFlow" type="button" style="font-size:12px">Change</button>
+        </div>
+
+        <label>Full name</label>
+        <input id="signupName" type="text" placeholder="Your name" autocomplete="name">
+
+        <label>Phone (optional)</label>
+        <input id="signupPhone" type="tel" placeholder="+91 98xxxxxxxx" autocomplete="tel">
+
+        <label>I am a…</label>
+        <div class="role-grid" id="roleGrid">
+          <div class="role-opt active" data-role="customer">Customer<br><small>Book security</small></div>
+          <div class="role-opt" data-role="agency">Agency<br><small>Provide guards</small></div>
+          <div class="role-opt" data-role="guard">Guard<br><small>Work shifts</small></div>
+        </div>
+
+        <label>Password</label>
+        <input id="signupPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+        <div class="pw-strength"><span id="pwBar"></span></div>
+
+        <label>Confirm password</label>
+        <input id="signupPassword2" type="password" placeholder="Repeat password" autocomplete="new-password">
+
+        <div class="terms">
+          <input type="checkbox" id="signupTerms">
+          <span>I agree to the <a href="/terms.html" target="_blank">Terms of Service</a> and <a href="/privacy.html" target="_blank">Privacy Policy</a>.</span>
+        </div>
+
+        <button class="btn btn-block btn-lg" id="submitSignup" type="button">Complete Sign Up</button>
       </div>
     </div>
 
@@ -1000,8 +1041,9 @@ function openAuth(mode = 'login') {
     : 'Sign up in under a minute.';
   document.querySelectorAll('.auth-tab').forEach(t =>
     t.classList.toggle('active', t.dataset.mode === mode));
+  if (mode !== 'login') setSignupPhase(1);
   showPanel(mode);
-  setTimeout(() => $(mode === 'login' ? 'loginEmail' : 'signupName').focus(), 150);
+  setTimeout(() => $(mode === 'login' ? 'loginEmail' : 'signupEmail').focus(), 150);
 }
 
 document.querySelectorAll('.auth-tab').forEach(t => {
@@ -1011,7 +1053,8 @@ document.querySelectorAll('.auth-tab').forEach(t => {
     t.classList.add('active');
     $('authTitle').textContent = authMode === 'login' ? 'Welcome back' : 'Create your account';
     $('authSub').textContent = authMode === 'login'
-      ? 'Log in to continue to your dashboard.' : 'Sign up in under a minute.';
+      ? 'Log in to continue to your dashboard.' : 'Sign up in 3 quick steps.';
+    if (authMode !== 'login') setSignupPhase(1);
     showPanel(authMode);
   };
 });
@@ -1110,30 +1153,86 @@ $('submitLogin').onclick = async () => {
   finishLogin(data);
 };
 
-// ---------- SIGNUP ----------
+// ---------- SIGNUP (3-PHASE) ----------
+let signupVerifiedToken = null;
+let signupVerifiedEmail = null;
+
+function setSignupPhase(phase) {
+  $('signupPhase1').classList.toggle('hidden', phase !== 1);
+  $('signupPhase2').classList.toggle('hidden', phase !== 2);
+  $('signupPhase3').classList.toggle('hidden', phase !== 3);
+  [1, 2, 3].forEach(n => {
+    const el = $('stepInd' + n);
+    el.classList.toggle('active', n === phase);
+    el.classList.toggle('done', n < phase);
+  });
+  $('authError').textContent = '';
+}
+
+$('signupSendOtp').onclick = async () => {
+  const email = $('signupEmail').value.trim().toLowerCase();
+  if (!email || !email.includes('@')) { $('authError').textContent = 'Enter a valid email address'; return; }
+  $('signupSendOtp').disabled = true;
+  const { ok, data } = await api('/api/auth/otp/send', { email, purpose: 'verify', check_available: true });
+  $('signupSendOtp').disabled = false;
+  if (!ok) { $('authError').textContent = data.error || 'Could not send OTP'; return; }
+  signupVerifiedEmail = email;
+  $('signupOtpMsg').textContent = `We sent a 6-digit code to ${email}.` + (data.dev_code ? ` (dev code: ${data.dev_code})` : '');
+  $('signupOtpCode').value = '';
+  setSignupPhase(2);
+  setTimeout(() => $('signupOtpCode').focus(), 100);
+};
+
+$('signupVerifyOtp').onclick = async () => {
+  const code = $('signupOtpCode').value.trim();
+  if (!code || code.length !== 6) { $('authError').textContent = 'Enter the 6-digit code'; return; }
+  $('signupVerifyOtp').disabled = true;
+  const { ok, data } = await api('/api/auth/otp/verify', { email: signupVerifiedEmail, code, purpose: 'verify' });
+  $('signupVerifyOtp').disabled = false;
+  if (!ok) { $('authError').textContent = data.error || 'Invalid OTP'; return; }
+  if (data.token && data.user) { finishLogin(data); return; }
+  signupVerifiedToken = data.signup_token;
+  $('verifiedEmailText').textContent = `✓ ${signupVerifiedEmail} verified`;
+  setSignupPhase(3);
+  setTimeout(() => $('signupName').focus(), 100);
+};
+
+$('signupResendOtp').onclick = async () => {
+  const { ok, data } = await api('/api/auth/otp/send', { email: signupVerifiedEmail, purpose: 'verify' });
+  if (ok) $('signupOtpMsg').textContent = 'Code resent.' + (data.dev_code ? ` (dev code: ${data.dev_code})` : '');
+  else $('authError').textContent = data.error || 'Could not resend';
+};
+
+$('signupChangeEmail').onclick = () => { signupVerifiedToken = null; setSignupPhase(1); };
+$('signupResetFlow').onclick = () => { signupVerifiedToken = null; setSignupPhase(1); };
+$('signupOtpCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('signupVerifyOtp').click(); });
+
 $('submitSignup').onclick = async () => {
   const name = $('signupName').value.trim();
-  const email = $('signupEmail').value.trim();
   const phone = $('signupPhone').value.trim();
   const password = $('signupPassword').value;
   const password2 = $('signupPassword2').value;
 
-  if (!name) { $('authError').textContent = 'Enter your name'; return; }
-  if (!email) { $('authError').textContent = 'Enter your email'; return; }
+  if (!name) { $('authError').textContent = 'Enter your full name'; return; }
+  if (!signupVerifiedEmail || !signupVerifiedToken) { setSignupPhase(1); return; }
   if (password.length < 8) { $('authError').textContent = 'Password must be at least 8 characters'; return; }
   if (password !== password2) { $('authError').textContent = 'Passwords do not match'; return; }
-  if (!$('signupTerms').checked) { $('authError').textContent = 'Please accept the terms'; return; }
+  if (!$('signupTerms').checked) { $('authError').textContent = 'Please accept the Terms of Service and Privacy Policy'; return; }
 
   $('submitSignup').disabled = true;
   const { ok, data } = await api('/api/auth/register', {
-    name, email, phone: phone || undefined, password, role: selectedRole()
+    name,
+    email: signupVerifiedEmail,
+    phone: phone || undefined,
+    password,
+    role: selectedRole(),
+    signup_token: signupVerifiedToken
   });
   $('submitSignup').disabled = false;
 
   if (!ok) { $('authError').textContent = data.error || 'Signup failed'; return; }
-
   if (data.pending || data.needs_verification) {
-    openOtpStep(data.email || email, data.dev_code);
+    openOtpStep(data.email || signupVerifiedEmail, data.dev_code);
     return;
   }
   finishLogin(data);

@@ -548,7 +548,7 @@ app.post('/api/auth/register', async (req, res) => {
     if (!rateLimit(`register:${req.ip}`, 10, 600)) {
       return res.status(429).json({ error: 'Too many registration attempts. Please try again later.' });
     }
-    const { email, password, phone, name } = req.body;
+    const { email, password, phone, name, signup_token } = req.body;
     const normEmail = String(email || '').trim().toLowerCase();
     if (!normEmail || !password) return res.status(400).json({ error: 'Missing fields' });
     if (password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
@@ -556,14 +556,37 @@ app.post('/api/auth/register', async (req, res) => {
     const existing = await query(`SELECT id FROM users WHERE email=$1`, [normEmail]);
     if (existing.rows[0]) return res.status(409).json({ error: 'Email already registered' });
 
+    let preVerified = false;
+    if (signup_token) {
+      try {
+        const decoded = jwt.verify(signup_token, JWT_SECRET);
+        if (decoded.purpose === 'signup_verified' && decoded.email === normEmail) {
+          preVerified = true;
+        }
+      } catch {}
+      if (!preVerified) return res.status(400).json({ error: 'Email verification expired. Please verify OTP again.' });
+    }
+
     const hash = await bcrypt.hash(password, 10);
     const result = await query(
-      `INSERT INTO users (email, password_hash, role, phone, name, auth_provider, status, email_verified, consent_at)
-       VALUES ($1,$2,'customer',$3,$4,'local','unverified',false,NOW())
+      `INSERT INTO users (email, password_hash, role, phone, name, auth_provider, status, email_verified, consent_at, last_login_at)
+       VALUES ($1,$2,'customer',$3,$4,'local',$5,$6,NOW(),$7)
        RETURNING id, email, role, phone, name, email_verified, status`,
-      [normEmail, hash, phone || null, name || null]
+      [normEmail, hash, phone || null, name || null, preVerified ? 'active' : 'unverified', preVerified, preVerified ? new Date() : null]
     );
     const user = result.rows[0];
+
+    if (preVerified) {
+      const { access, refresh } = await issueTokens(user);
+      await audit(user.id, user.role, 'register_verified', 'user', user.id);
+      sendWelcomeEmail(user, true).catch(() => {});
+      return res.json({
+        ok: true,
+        user: { id: user.id, email: user.email, role: user.role, phone: user.phone },
+        token: access,
+        refresh
+      });
+    }
 
     const code = generateOtp();
     await query(
@@ -673,9 +696,14 @@ app.post('/api/auth/otp/send', async (req, res) => {
     if (!rateLimit(`otp_send:${req.ip}`, 6, 600)) {
       return res.status(429).json({ error: 'Too many OTP requests. Please try again later.' });
     }
-    const { email, purpose = 'verify' } = req.body;
+    const { email, purpose = 'verify', check_available } = req.body;
     const normEmail = String(email || '').trim().toLowerCase();
     if (!normEmail) return res.status(400).json({ error: 'Email required' });
+
+    if (check_available) {
+      const exists = await query(`SELECT id FROM users WHERE email=$1`, [normEmail]);
+      if (exists.rows[0]) return res.status(409).json({ error: 'Email already registered. Please log in.' });
+    }
 
     const last = await query(
       `SELECT created_at FROM otp_codes WHERE email=$1 ORDER BY created_at DESC LIMIT 1`,
@@ -733,7 +761,17 @@ app.post('/api/auth/otp/verify', async (req, res) => {
 
     const userRes = await query(`SELECT * FROM users WHERE email=$1`, [normEmail]);
     let user = userRes.rows[0];
-    if (!user) return res.status(404).json({ error: 'User not found' });
+    if (!user) {
+      if (purpose === 'verify') {
+        const signup_token = jwt.sign(
+          { email: normEmail, purpose: 'signup_verified' },
+          JWT_SECRET,
+          { expiresIn: '15m' }
+        );
+        return res.json({ ok: true, pre_verified: true, email: normEmail, signup_token });
+      }
+      return res.status(404).json({ error: 'User not found' });
+    }
 
     if (purpose === 'verify') {
       const upd = await query(
