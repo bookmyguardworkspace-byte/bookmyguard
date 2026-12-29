@@ -609,71 +609,6 @@
     }
     .auth-hint b { color:var(--orange-dark); }
 
-    /* ================= E-COMMERCE ADDITIONS ================= */
-    .cart-float {
-      position: fixed; bottom: 24px; right: 24px; z-index: 150;
-      width: 56px; height: 56px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--orange), var(--orange-2));
-      color: var(--navy); border: none; cursor: pointer;
-      box-shadow: 0 8px 28px rgba(255,106,0,0.5);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px; transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .cart-float:hover { transform: scale(1.08); box-shadow: 0 12px 36px rgba(255,106,0,0.7); }
-    .cart-float .cart-badge {
-      position: absolute; top: -4px; right: -4px;
-      background: #fff; color: var(--orange-dark); font-size: 11px; font-weight: 800;
-      width: 22px; height: 22px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-    }
-
-    .cart-drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: 380px; max-width: 92vw;
-      background: #0D1117; border-left: 1px solid var(--glass-border);
-      z-index: 180; padding: 24px; overflow-y: auto;
-      transform: translateX(100%); transition: transform 0.35s cubic-bezier(.2,.7,.2,1);
-      box-shadow: -20px 0 60px rgba(0,0,0,0.6);
-    }
-    .cart-drawer.open { transform: translateX(0); }
-    .cart-drawer h3 { font-size: 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-    .cart-drawer .close-cart { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; }
-    .cart-item-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--glass-border); font-size: 13px;
-    }
-    .cart-item-row .ci-name { font-weight: 600; }
-    .cart-item-row .ci-price { color: var(--orange); font-weight: 700; }
-    .cart-total-row {
-      display: flex; justify-content: space-between; padding: 14px 0;
-      font-weight: 700; font-size: 16px; border-top: 1px solid var(--glass-border);
-      margin-top: 10px;
-    }
-    .cart-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 30px 0; }
-
-    .referral-banner {
-      background: linear-gradient(135deg, rgba(255,106,0,0.16), rgba(13,17,23,0.6));
-      border: 1px solid rgba(255,106,0,0.38);
-      border-radius: 14px; padding: 14px 18px; margin-bottom: 18px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
-    .referral-banner b { color: var(--orange); }
-    .referral-code {
-      background: rgba(255,106,0,0.14); border: 1px dashed var(--orange);
-      padding: 6px 14px; border-radius: 8px; font-weight: 800; letter-spacing: 0.12em;
-      color: var(--orange); font-size: 15px;
-    }
-
-    .quick-book-row {
-      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;
-    }
-    .quick-book-chip {
-      background: var(--glass-bg); border: 1px solid var(--glass-border);
-      padding: 8px 16px; border-radius: 22px; font-size: 12.5px;
-      color: #E5E7EB; cursor: pointer; transition: all 0.2s;
-    }
-    .quick-book-chip:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-2px); }
-
     /* ================= MOBILE ================= */
     @media (max-width: 900px) {
       .hero { grid-template-columns: 1fr; padding: 44px 20px 40px; gap: 38px; }
@@ -693,7 +628,6 @@
       .brand-text .tagline { font-size: 8.5px; }
       .phone-mockup { width: 240px; }
       .phone-screen { min-height: 420px; }
-      .cart-drawer { width: 100vw; }
     }
   </style>
 </head>
@@ -746,11 +680,6 @@
       <div class="trust-pill">✓ Transparent itemised pricing</div>
       <div class="trust-pill">✓ Honest live status</div>
       <div class="trust-pill">✓ 24/7 ops + SOS</div>
-    </div>
-    <div class="quick-book-row">
-      <div class="quick-book-chip" data-quick="event">🎉 Event Security</div>
-      <div class="quick-book-chip" data-quick="personal">🚗 Personal Escort</div>
-      <div class="quick-book-chip" data-quick="instant">⚡ Guard Now</div>
     </div>
   </div>
 
@@ -869,35 +798,6 @@
   <div>BookMyGuard — Your Safety. Our Priority.</div>
   <div class="muted" style="margin-top:6px">PSARA-verified marketplace · Bengaluru Pilot · <a href="/terms.html" style="color:var(--orange);text-decoration:underline">Terms of Service</a> · <a href="/privacy.html" style="color:var(--orange);text-decoration:underline">Privacy Policy</a></div>
 </footer>
-
-<!-- ================= CART FLOAT BUTTON ================= -->
-<button class="cart-float" id="cartFloatBtn" aria-label="Open cart">
-  🛒
-  <span class="cart-badge" id="cartBadge">0</span>
-</button>
-
-<!-- ================= CART DRAWER ================= -->
-<div class="cart-drawer" id="cartDrawer">
-  <h3>
-    Your Cart
-    <button class="close-cart" id="closeCart">×</button>
-  </h3>
-  <div id="cartItemsList">
-    <p class="cart-empty">Your cart is empty. Add services to get started.</p>
-  </div>
-  <div class="cart-total-row">
-    <span>Total</span>
-    <span id="cartTotalAmount">₹0</span>
-  </div>
-  <button class="btn btn-block" id="checkoutCartBtn" style="margin-top:12px">Proceed to Book</button>
-  <div class="referral-banner" style="margin-top:16px">
-    <div>
-      <b>Refer & Earn</b>
-      <p class="muted" style="font-size:11px;margin-top:2px">Share your code — both get ₹500 off</p>
-    </div>
-    <div class="referral-code" id="referralCode">BMG500</div>
-  </div>
-</div>
 
 <!-- ================= AUTH MODAL ================= -->
 <div id="authModal" class="modal-overlay hidden">
@@ -1103,102 +1003,28 @@ let pendingOtpEmail = null;
 let pendingOtpRole = null;
 let pendingOtpToken = null;
 
-// ==================== E-COMMERCE STATE ====================
-let cart = [];
-const SERVICES = [
-  { id: 'event', name: 'Event Security', price: 1200, desc: 'Events, gatherings, bouncers' },
-  { id: 'personal', name: 'Personal Security', price: 900, desc: 'Safe travel escort' },
-  { id: 'corporate', name: 'Corporate', price: 1100, desc: 'Office, factory, site' },
-  { id: 'society', name: 'Apartment / Society', price: 800, desc: 'Gate, patrol, night shift' },
-  { id: 'instant', name: 'Guard Right Now', price: 1500, desc: 'Quick deployment' }
-];
+// ---------- SPLASH ----------
+function runSplash() {
+  const splash = $('splash');
+  if (!splash) return;
+  const seen = sessionStorage.getItem('bmg_splash_seen');
+  const delay = seen ? 350 : 1650;
+  setTimeout(() => {
+    splash.classList.add('done');
+    sessionStorage.setItem('bmg_splash_seen', '1');
+    setTimeout(() => splash.remove(), 900);
+  }, delay);
+}
 
-function loadCart() {
-  try { cart = JSON.parse(localStorage.getItem('bmg_landing_cart') || '[]'); } catch { cart = []; }
-  updateCartUI();
-}
-function saveCart() {
-  localStorage.setItem('bmg_landing_cart', JSON.stringify(cart));
-  updateCartUI();
-}
-function addToCart(serviceId) {
-  const svc = SERVICES.find(s => s.id === serviceId);
-  if (!svc) return;
-  const existing = cart.find(c => c.id === serviceId);
-  if (existing) existing.qty++;
-  else cart.push({ ...svc, qty: 1 });
-  saveCart();
-  $('cartDrawer').classList.add('open');
-}
-function removeFromCart(serviceId) {
-  cart = cart.filter(c => c.id !== serviceId);
-  saveCart();
-}
-function getCartTotal() {
-  return cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-}
-function updateCartUI() {
-  const count = cart.reduce((s, c) => s + c.qty, 0);
-  $('cartBadge').textContent = count;
-  const list = $('cartItemsList');
-  if (!cart.length) {
-    list.innerHTML = '<p class="cart-empty">Your cart is empty. Add services to get started.</p>';
-    $('cartTotalAmount').textContent = '₹0';
-    return;
-  }
-  list.innerHTML = cart.map(c => `
-    <div class="cart-item-row">
-      <div>
-        <div class="ci-name">${c.name}</div>
-        <div class="muted" style="font-size:11px">₹${c.price} × ${c.qty}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span class="ci-price">₹${c.price * c.qty}</span>
-        <button class="btn btn-glass btn-sm" onclick="updateCartQty('${c.id}',-1)">−</button>
-        <button class="btn btn-glass btn-sm" onclick="updateCartQty('${c.id}',1)">+</button>
-        <button class="btn btn-danger btn-sm" onclick="removeFromCart('${c.id}')">×</button>
-      </div>
-    </div>
-  `).join('');
-  $('cartTotalAmount').textContent = '₹' + getCartTotal();
-}
-window.removeFromCart = removeFromCart;
-window.updateCartQty = (id, delta) => {
-  const item = cart.find(c => c.id === id);
-  if (!item) return;
-  item.qty += delta;
-  if (item.qty <= 0) removeFromCart(id);
-  else saveCart();
-};
+// ---------- REVEAL ----------
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+function initReveal() { document.querySelectorAll('.reveal').forEach(el => observer.observe(el)); }
 
-// Cart drawer toggle
-$('cartFloatBtn').onclick = () => $('cartDrawer').classList.toggle('open');
-$('closeCart').onclick = () => $('cartDrawer').classList.remove('open');
-$('checkoutCartBtn').onclick = () => {
-  if (!cart.length) return alert('Cart is empty');
-  const existing = Object.keys(TOKEN_KEYS).find(r => localStorage.getItem(TOKEN_KEYS[r]));
-  if (existing) {
-    window.location.href = ROLE_PAGES[existing];
-  } else {
-    $('cartDrawer').classList.remove('open');
-    openAuth('register');
-  }
-};
-
-// Quick book chips
-document.querySelectorAll('.quick-book-chip').forEach(chip => {
-  chip.onclick = () => {
-    addToCart(chip.dataset.quick);
-  };
-});
-
-// Referral code
-$('referralCode').onclick = () => {
-  navigator.clipboard?.writeText('BMG500');
-  alert('Referral code copied: BMG500');
-};
-
-// ==================== AUTH FUNCTIONS ====================
+// ---------- AUTH UI ----------
 function showPanel(panel) {
   const isSignup = panel === 'signup' || panel === 'register';
   const isSubFlow = panel === 'otp' || panel === 'forgot';
@@ -1241,6 +1067,8 @@ document.querySelectorAll('.auth-tab').forEach(t => {
 });
 
 $('closeAuth').onclick = () => $('authModal').classList.add('hidden');
+
+// Close modal on backdrop click or Esc
 $('authModal').addEventListener('click', (e) => {
   if (e.target === $('authModal')) $('authModal').classList.add('hidden');
 });
@@ -1264,7 +1092,7 @@ $('signupPassword')?.addEventListener('input', e => {
   bar.style.background = colors[score];
 });
 
-// ==================== API ====================
+// ---------- AUTH ACTIONS ----------
 async function api(path, body) {
   try {
     const res = await fetch(path, {
@@ -1299,7 +1127,7 @@ function openOtpStep(email, devCode) {
   $('otpCode').focus();
 }
 
-// ==================== LOGIN ====================
+// ---------- LOGIN ----------
 $('submitLogin').onclick = async () => {
   const email = $('loginEmail').value.trim();
   const password = $('loginPassword').value;
@@ -1321,7 +1149,7 @@ $('submitLogin').onclick = async () => {
   finishLogin(data);
 };
 
-// ==================== SIGNUP (3-PHASE, NO ROLE) ====================
+// ---------- SIGNUP (3-PHASE, NO ROLE) ----------
 let signupVerifiedToken = null;
 let signupVerifiedEmail = null;
 
@@ -1393,7 +1221,7 @@ $('submitSignup').onclick = async () => {
     email: signupVerifiedEmail,
     phone: phone || undefined,
     password,
-    role: 'customer', // Default role — no selection needed
+    role: 'customer',
     signup_token: signupVerifiedToken
   });
   $('submitSignup').disabled = false;
@@ -1406,7 +1234,7 @@ $('submitSignup').onclick = async () => {
   finishLogin(data);
 };
 
-// ==================== OTP ====================
+// ---------- OTP ----------
 $('submitOtp').onclick = async () => {
   const code = $('otpCode').value.trim();
   if (!code || code.length !== 6) { $('authError').textContent = 'Enter the 6-digit code'; return; }
@@ -1431,7 +1259,7 @@ $('otpCode').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') $('submitOtp').click();
 });
 
-// ==================== FORGOT PASSWORD ====================
+// ---------- FORGOT PASSWORD ----------
 $('forgotPw').onclick = () => {
   $('forgotEmail').value = $('loginEmail').value.trim();
   $('forgotCode').value = '';
@@ -1475,7 +1303,7 @@ $('backToLoginFromForgot').onclick = () => {
   openAuth('login');
 };
 
-// ==================== GOOGLE ====================
+// ---------- GOOGLE ----------
 function initGoogle() {
   if (!window.google?.accounts?.id || !window.GOOGLE_CLIENT_ID) return;
   if (initGoogle._done) return;
@@ -1523,7 +1351,7 @@ $('googleBtn').onclick = () => {
   });
 };
 
-// ==================== ENTRY POINTS ====================
+// ---------- Entry points ----------
 ['navGetStarted', 'heroGetStarted', 'finalGetStarted'].forEach(id => {
   if ($(id)) $(id).onclick = () => {
     const existing = Object.keys(TOKEN_KEYS).find(r => localStorage.getItem(TOKEN_KEYS[r]));
@@ -1540,7 +1368,8 @@ document.querySelectorAll('.tile[data-service]').forEach(t => {
 });
 
 // Boot
-loadCart();
+runSplash();
+initReveal();
 </script>
 
 <!-- ================= CONFIG LOADER ================= -->
