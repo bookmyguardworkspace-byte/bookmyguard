@@ -923,6 +923,7 @@
 
     const active = filtered.filter(b => ['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status));
     const past = filtered.filter(b => !['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status));
+    setTimeout(() => active.filter(b => b.status === 'in_progress').forEach(b => fetchLiveLocation(b.id)), 50);
 
     const top = active[0];
     if (top) {
@@ -966,6 +967,22 @@
     `;
   }
 
+  async function fetchLiveLocation(bookingId) {
+    const el = document.getElementById('liveLoc-' + bookingId);
+    if (!el) return;
+    try {
+      const r = await fetch(`/api/bookings/${bookingId}/location`, { headers: authHeaders() });
+      if (!r.ok) return;
+      const loc = await r.json();
+      if (loc && loc.lat != null && loc.lng != null) {
+        const t = new Date(loc.created_at).toLocaleTimeString();
+        el.innerHTML = `📡 Live Guard GPS (${t}): <a href="https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}" target="_blank" style="color:var(--orange);text-decoration:underline">Track on Map</a>`;
+      } else {
+        el.textContent = '📡 Live Guard GPS: awaiting first ping…';
+      }
+    } catch {}
+  }
+
   function renderBookingCard(b) {
     const isActive = ['matching','agency_accepted','guard_assigned','confirmed','in_progress'].includes(b.status);
     const hasCoords = b.lat && b.lng;
@@ -980,6 +997,8 @@
         ${b.price_total ? `<p class="booking-price">₹${b.price_total}</p>` : ''}
         ${b.agency_name ? `<p class="booking-meta">Agency: ${b.agency_name}</p>` : ''}
         ${b.guard_name ? `<p class="booking-meta">Guard: ${b.guard_name}</p>` : ''}
+        ${b.arrival_code && ['confirmed','in_progress'].includes(b.status) ? `<p class="booking-meta" style="color:var(--orange-dark);font-weight:700">🔑 Arrival Code: <span style="letter-spacing:3px;font-size:15px">${b.arrival_code}</span></p>` : ''}
+        ${b.status === 'in_progress' ? `<p class="booking-meta" id="liveLoc-${b.id}">📡 Checking live guard GPS…</p>` : ''}
         ${hasCoords ? `<div class="mini-map" data-lat="${b.lat}" data-lng="${b.lng}"></div>
           <p class="booking-meta">📍 ${Number(b.lat).toFixed(5)}, ${Number(b.lng).toFixed(5)} · <a href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}" target="_blank" style="color:var(--orange);text-decoration:underline">Open in Maps</a></p>` : ''}
         <div class="booking-actions">

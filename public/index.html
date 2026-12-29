@@ -557,7 +557,22 @@
     .oauth-btn.google { border-color:#E5E7EB; }
     .oauth-btn.facebook { background:#1877F2; color:#fff; border-color:#1877F2; }
     .oauth-btn.facebook:hover { background:#166FE5; }
-    .oauth-btn svg { width:18px; height:18px; }
+    .oauth-btn svg { width:18px; height:18px; flex-shrink:0; }
+    .oauth-btn.loading { pointer-events:none; opacity:.78; }
+    .btn-spinner {
+      width:16px; height:16px; border:2px solid currentColor;
+      border-right-color:transparent; border-radius:50%;
+      display:inline-block; animation:bmgSpin .7s linear infinite;
+    }
+    @keyframes bmgSpin { to { transform:rotate(360deg); } }
+    @keyframes bmgPanelIn {
+      from { opacity:0; transform:translateY(8px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    #loginForm:not(.hidden), #signupForm:not(.hidden), #otpForm:not(.hidden), #forgotForm:not(.hidden) {
+      animation:bmgPanelIn .24s cubic-bezier(.22,1,.36,1) both;
+    }
+    .google-fallback { display:flex; justify-content:center; margin-top:6px; }
 
     .divider {
       display:flex; align-items:center; gap:10px; margin:6px 0 14px;
@@ -819,7 +834,7 @@
     </div>
 
     <!-- OAuth -->
-    <div class="oauth-row">
+    <div class="oauth-row" id="oauthRow">
       <button class="oauth-btn google" id="googleBtn" type="button">
         <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.3 0 20 0 24s1 7.7 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-3.7-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
         Continue with Google
@@ -830,7 +845,8 @@
       </button>
     </div>
 
-    <div class="divider">or</div>
+    <div id="googleFallback" class="google-fallback hidden"></div>
+    <div class="divider" id="oauthDivider">or</div>
 
     <!-- LOGIN FORM -->
     <div id="loginForm">
@@ -962,11 +978,16 @@ function initReveal() { document.querySelectorAll('.reveal').forEach(el => obser
 
 // ---------- AUTH UI ----------
 function showPanel(panel) {
+  const isSignup = panel === 'signup' || panel === 'register';
+  const isSubFlow = panel === 'otp' || panel === 'forgot';
   $('loginForm').classList.toggle('hidden', panel !== 'login');
-  $('signupForm').classList.toggle('hidden', panel !== 'signup');
+  $('signupForm').classList.toggle('hidden', !isSignup);
   $('otpForm').classList.toggle('hidden', panel !== 'otp');
   $('forgotForm').classList.toggle('hidden', panel !== 'forgot');
-  $('authTabs').classList.toggle('hidden', panel === 'otp' || panel === 'forgot');
+  $('authTabs').classList.toggle('hidden', isSubFlow);
+  $('oauthRow')?.classList.toggle('hidden', isSubFlow);
+  $('oauthDivider')?.classList.toggle('hidden', isSubFlow);
+  $('googleFallback')?.classList.add('hidden');
   $('authError').textContent = '';
 }
 
@@ -1205,12 +1226,35 @@ function initGoogle() {
     }
   });
 }
+const googleBtnDefaultHtml = $('googleBtn').innerHTML;
+function resetGoogleBtn() {
+  $('googleBtn').disabled = false;
+  $('googleBtn').classList.remove('loading');
+  $('googleBtn').innerHTML = googleBtnDefaultHtml;
+}
+
 $('googleBtn').onclick = () => {
   if (!window.google?.accounts?.id || !window.GOOGLE_CLIENT_ID) {
     $('authError').textContent = 'Google login not configured. Check /api/config.';
     return;
   }
-  google.accounts.id.prompt();
+  $('authError').textContent = '';
+  $('googleBtn').disabled = true;
+  $('googleBtn').classList.add('loading');
+  $('googleBtn').innerHTML = '<span class="btn-spinner"></span> Connecting to Google…';
+
+  google.accounts.id.prompt((notification) => {
+    resetGoogleBtn();
+    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+      const fb = $('googleFallback');
+      fb.classList.remove('hidden');
+      fb.innerHTML = '';
+      google.accounts.id.renderButton(fb, {
+        theme: 'outline', size: 'large', width: 320, text: 'continue_with'
+      });
+      $('authError').textContent = 'Click the Google button below to continue.';
+    }
+  });
 };
 
 // ---------- FACEBOOK ----------
@@ -1220,18 +1264,38 @@ function initFacebook() {
   initFacebook._done = true;
   FB.init({ appId: window.FACEBOOK_APP_ID, version: 'v19.0', cookie: true });
 }
+const fbBtnDefaultHtml = $('facebookBtn').innerHTML;
+function resetFbBtn() {
+  $('facebookBtn').disabled = false;
+  $('facebookBtn').classList.remove('loading');
+  $('facebookBtn').innerHTML = fbBtnDefaultHtml;
+}
+
 $('facebookBtn').onclick = () => {
   if (!window.FB || !window.FACEBOOK_APP_ID) {
     $('authError').textContent = 'Facebook login not configured. Check /api/config.';
     return;
   }
+  $('authError').textContent = '';
+  $('facebookBtn').disabled = true;
+  $('facebookBtn').classList.add('loading');
+  $('facebookBtn').innerHTML = '<span class="btn-spinner"></span> Connecting to Facebook…';
+
   FB.login(async (res) => {
-    if (!res.authResponse) { $('authError').textContent = 'Facebook login cancelled'; return; }
+    if (!res.authResponse) {
+      resetFbBtn();
+      $('authError').textContent = 'Facebook login cancelled';
+      return;
+    }
     const { ok, data } = await api('/api/auth/facebook', {
       access_token: res.authResponse.accessToken,
       role: selectedRole()
     });
-    if (!ok) { $('authError').textContent = data.error || 'Facebook login failed'; return; }
+    if (!ok) {
+      resetFbBtn();
+      $('authError').textContent = data.error || 'Facebook login failed';
+      return;
+    }
     finishLogin(data);
   }, { scope: 'email,public_profile' });
 };

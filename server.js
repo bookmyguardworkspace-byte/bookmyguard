@@ -101,10 +101,48 @@ function getMailer() {
   return mailer;
 }
 
+const APP_URL = (process.env.CORS_ORIGINS || 'https://bookmyguard-production.up.railway.app').split(',')[0].trim();
+
 async function sendEmail(to, subject, html) {
+  if (!to) return { skipped: true };
+
+  // 1) Brevo REST API when BREVO_ENABLED=true
+  if (BREVO_ENABLED && process.env.BREVO_API_KEY) {
+    try {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'accept': 'application/json',
+          'content-type': 'application/json',
+          'api-key': process.env.BREVO_API_KEY
+        },
+        body: JSON.stringify({
+          sender: {
+            name: process.env.BREVO_SENDER_NAME || 'BookMyGuard',
+            email: process.env.BREVO_SENDER_EMAIL || 'noreply@bookmyguard.in'
+          },
+          to: [{ email: to }],
+          subject,
+          htmlContent: html
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error('Brevo send error:', data);
+        return { error: true, message: data.message || 'Brevo error' };
+      }
+      console.log(`[BREVO EMAIL SENT] to=${to} | id=${data.messageId || 'ok'}`);
+      return { sent: true, provider: 'brevo', id: data.messageId };
+    } catch (e) {
+      console.error('Brevo fetch error:', e.message);
+      return { error: true, message: e.message };
+    }
+  }
+
+  // 2) Gmail SMTP fallback
   const t = getMailer();
   if (!t) {
-    console.log(`[EMAIL SKIPPED — Gmail not configured] to=${to} | subject=${subject}`);
+    console.log(`[EMAIL SKIPPED — Mailer not configured] to=${to} | subject=${subject}`);
     return { skipped: true };
   }
   try {
@@ -115,10 +153,193 @@ async function sendEmail(to, subject, html) {
       html
     });
     console.log(`[EMAIL SENT] to=${to} | id=${info.messageId}`);
-    return { sent: true, id: info.messageId };
+    return { sent: true, provider: 'gmail', id: info.messageId };
   } catch (e) {
     console.error('Gmail send error:', e.message);
     return { error: true, message: e.message };
+  }
+}
+
+function emailLayout({ title, subtitle = '', badge = 'BOOKMYGUARD', badgeBg = '#FFF7ED', badgeColor = '#C2410C', bodyHtml, ctaText, ctaUrl }) {
+  return `<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:0;background:#F3F4F6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F3F4F6;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;background:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(13,17,23,0.10);">
+          <!-- Dark Navy Header with BookMyGuard Logo -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#0D1117 0%,#1F2937 100%);padding:24px 28px;border-bottom:4px solid #FF6A00;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <table role="presentation" cellspacing="0" cellpadding="0">
+                      <tr>
+                        <td style="width:42px;height:42px;background:#111827;border:2px solid #FF6A00;border-radius:10px;text-align:center;vertical-align:middle;">
+                          <span style="font-size:22px;font-weight:900;color:#FF6A00;font-family:Georgia,serif;line-height:42px;">B</span>
+                        </td>
+                        <td style="padding-left:12px;">
+                          <div style="font-size:20px;font-weight:800;color:#FFFFFF;letter-spacing:-0.3px;">BookMy<span style="color:#FF6A00;">Guard</span></div>
+                          <div style="font-size:11px;color:#9CA3AF;letter-spacing:0.8px;text-transform:uppercase;">PSARA-Verified Security Marketplace</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="display:inline-block;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;background:${badgeBg};color:${badgeColor};letter-spacing:0.5px;">${badge}</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Title & Body -->
+          <tr>
+            <td style="padding:28px;">
+              <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;color:#0D1117;">${title}</h1>
+              ${subtitle ? `<p style="margin:0 0 20px;font-size:14px;color:#6B7280;">${subtitle}</p>` : '<div style="height:12px"></div>'}
+              ${bodyHtml}
+              ${ctaText && ctaUrl ? `
+                <div style="margin-top:24px;text-align:center;">
+                  <a href="${ctaUrl}" style="display:inline-block;background:linear-gradient(135deg,#FF6A00,#E55A00);color:#FFFFFF;text-decoration:none;font-weight:700;font-size:14px;padding:13px 28px;border-radius:10px;box-shadow:0 6px 16px rgba(255,106,0,0.28);">${ctaText}</a>
+                </div>` : ''}
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="background:#F9FAFB;padding:16px 28px;border-top:1px solid #E5E7EB;font-size:12px;color:#6B7280;text-align:center;">
+              <div>BookMyGuard · Bengaluru Pilot · 24/7 SOS &amp; Verified Guard Dispatch</div>
+              <div style="margin-top:4px;color:#9CA3AF;">This is an automated security notification. If you didn't initiate this action, contact support immediately.</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendWelcomeEmail(user, isFirstLogin = false) {
+  if (!user?.email) return;
+  const roleLabel = (user.role || 'customer').toUpperCase();
+  const dashMap = { customer: 'customer.html', agency: 'agency.html', guard: 'guard.html', admin: 'admin.html' };
+  const dashUrl = `${APP_URL}/${dashMap[user.role] || 'customer.html'}`;
+  const timeStr = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+
+  const html = emailLayout({
+    title: isFirstLogin ? 'Welcome to BookMyGuard!' : 'New Sign-In to Your Account',
+    subtitle: isFirstLogin
+      ? 'Your verified account is active and ready for PSARA-verified security dispatch.'
+      : `We noticed a fresh sign-in to your ${roleLabel} account.`,
+    badge: isFirstLogin ? 'ACCOUNT ACTIVE' : 'LOGIN ALERT',
+    badgeBg: '#ECFDF5',
+    badgeColor: '#047857',
+    bodyHtml: `
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:16px;margin-bottom:18px;">
+        <tr>
+          <td style="padding:6px 0;font-size:13px;color:#6B7280;">Account</td>
+          <td align="right" style="padding:6px 0;font-size:13px;font-weight:700;color:#111827;">${user.email}</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;font-size:13px;color:#6B7280;">Role</td>
+          <td align="right" style="padding:6px 0;font-size:13px;font-weight:700;color:#FF6A00;">${roleLabel}</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 0;font-size:13px;color:#6B7280;">Time (IST)</td>
+          <td align="right" style="padding:6px 0;font-size:13px;font-weight:600;color:#111827;">${timeStr}</td>
+        </tr>
+      </table>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:8px;">
+        <tr>
+          <td width="33%" style="padding:8px;background:#FFF7ED;border-radius:10px;text-align:center;vertical-align:top;">
+            <div style="font-size:18px;">🛡️</div>
+            <div style="font-size:12px;font-weight:700;color:#111827;margin-top:4px;">PSARA Verified</div>
+            <div style="font-size:11px;color:#6B7280;">Licensed agencies</div>
+          </td>
+          <td width="8"></td>
+          <td width="33%" style="padding:8px;background:#EFF6FF;border-radius:10px;text-align:center;vertical-align:top;">
+            <div style="font-size:18px;">📍</div>
+            <div style="font-size:12px;font-weight:700;color:#111827;margin-top:4px;">Live Tracking</div>
+            <div style="font-size:11px;color:#6B7280;">4-digit arrival code</div>
+          </td>
+          <td width="8"></td>
+          <td width="33%" style="padding:8px;background:#FEF2F2;border-radius:10px;text-align:center;vertical-align:top;">
+            <div style="font-size:18px;">🚨</div>
+            <div style="font-size:12px;font-weight:700;color:#111827;margin-top:4px;">24/7 SOS</div>
+            <div style="font-size:11px;color:#6B7280;">Instant ops alert</div>
+          </td>
+        </tr>
+      </table>`,
+    ctaText: 'Open Your Dashboard',
+    ctaUrl: dashUrl
+  });
+
+  return sendEmail(user.email, isFirstLogin ? 'Welcome to BookMyGuard — Account Ready' : 'BookMyGuard Sign-In Notification', html);
+}
+
+async function notifyNearbyGuardsAndAgencies(booking) {
+  try {
+    const sched = new Date(booking.scheduled_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+
+    // Notify available guards who have linked user accounts
+    const guardsRes = await query(
+      `SELECT g.id, g.name, u.email
+       FROM guards g
+       JOIN users u ON g.user_id = u.id
+       WHERE g.status = 'available' AND u.email IS NOT NULL AND u.status = 'active'
+       LIMIT 25`
+    );
+    for (const g of guardsRes.rows) {
+      const html = emailLayout({
+        title: 'New Nearby Guard Duty Alert',
+        subtitle: `Hi ${g.name || 'Guard'}, a new security request is open near your service area.`,
+        badge: 'NEW DUTY ALERT',
+        badgeBg: '#FEF3C7',
+        badgeColor: '#B45309',
+        bodyHtml: `
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:16px;">
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Booking Ref</td><td align="right" style="font-weight:800;color:#0D1117;">${booking.booking_ref}</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Service</td><td align="right" style="font-weight:700;color:#FF6A00;text-transform:uppercase;">${booking.service_type}</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Location</td><td align="right" style="font-weight:600;color:#111827;">${booking.location}</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Schedule</td><td align="right" style="font-weight:600;color:#111827;">${sched} · ${booking.duration_hours}h</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Est. Payout</td><td align="right" style="font-size:16px;font-weight:800;color:#047857;">₹${booking.agency_payable || booking.price_total || 0}</td></tr>
+          </table>`,
+        ctaText: 'View Guard Dashboard',
+        ctaUrl: `${APP_URL}/guard.html`
+      });
+      await sendEmail(g.email, `New Nearby Duty Alert — ${booking.booking_ref} (${booking.service_type})`, html);
+    }
+
+    // Notify verified agencies so they can accept and dispatch
+    const agenciesRes = await query(
+      `SELECT a.name, u.email
+       FROM agencies a
+       JOIN users u ON a.user_id = u.id
+       WHERE a.status = 'verified' AND u.email IS NOT NULL
+       LIMIT 25`
+    );
+    for (const a of agenciesRes.rows) {
+      const html = emailLayout({
+        title: 'New Booking Request Matching',
+        subtitle: `${a.name} — A customer requested ${booking.guard_count || 1} guard(s) in your territory.`,
+        badge: 'AGENCY DISPATCH',
+        badgeBg: '#EFF6FF',
+        badgeColor: '#1D4ED8',
+        bodyHtml: `
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:16px;">
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Booking Ref</td><td align="right" style="font-weight:800;">${booking.booking_ref}</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Location</td><td align="right" style="font-weight:600;">${booking.location}</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Schedule</td><td align="right" style="font-weight:600;">${sched} (${booking.duration_hours}h)</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Agency Payable</td><td align="right" style="font-weight:800;color:#047857;">₹${booking.agency_payable || 0}</td></tr>
+          </table>`,
+        ctaText: 'Accept Request in Agency Portal',
+        ctaUrl: `${APP_URL}/agency.html`
+      });
+      await sendEmail(a.email, `New Booking Request — ${booking.booking_ref}`, html);
+    }
+  } catch (e) {
+    console.error('notifyNearbyGuardsAndAgencies error:', e.message);
   }
 }
 
@@ -153,13 +374,22 @@ async function sendOtpEmail(email, code, purpose) {
     reset: 'BookMyGuard password reset code'
   };
   const subject = subjects[purpose] || 'Your BookMyGuard verification code';
-  const html = `<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:24px;background:#fff;border-radius:12px">
-    <h2 style="color:#FF6A00;margin:0 0 12px">BookMyGuard</h2>
-    <p>Your verification code is:</p>
-    <p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#0D1117;text-align:center;
-       padding:16px;background:#FFF7F0;border-radius:8px;margin:16px 0">${code}</p>
-    <p style="color:#6B7280;font-size:13px">Valid for 10 minutes. If you didn't request this, ignore this email.</p>
-  </div>`;
+  const isReset = purpose === 'reset';
+  const html = emailLayout({
+    title: isReset ? 'Password Reset Code' : 'Verify Your Email',
+    subtitle: isReset
+      ? 'Use this 6-digit code to reset your BookMyGuard password.'
+      : 'Enter this 6-digit code to activate your BookMyGuard account.',
+    badge: isReset ? 'PASSWORD RESET' : 'VERIFICATION',
+    badgeBg: '#FFF7ED',
+    badgeColor: '#C2410C',
+    bodyHtml: `
+      <div style="background:#FFF7ED;border:2px dashed #FF6A00;border-radius:14px;padding:20px;text-align:center;margin:12px 0 16px;">
+        <div style="font-size:11px;font-weight:700;color:#9A3412;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;">One-Time Code (Valid 10 Minutes)</div>
+        <div style="font-size:36px;font-weight:900;letter-spacing:10px;color:#0D1117;font-family:'Courier New',monospace;">${code}</div>
+      </div>
+      <p style="font-size:13px;color:#6B7280;margin:0;">Never share this code with anyone. BookMyGuard staff will never ask for your OTP.</p>`
+  });
   return sendEmail(email, subject, html);
 }
 
@@ -204,11 +434,12 @@ function issueToken(user) {
 app.get('/health', (req, res) => res.json({ status: 'ok', time: new Date() }));
 
 app.get('/health/email', (req, res) => res.json({
-  provider: 'gmail-smtp',
-  configured: !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
-  user: process.env.GMAIL_USER
-    ? process.env.GMAIL_USER.replace(/(.{2}).+(@.*)/, '$1***$2')
-    : null
+  provider: BREVO_ENABLED ? 'brevo' : 'gmail-smtp',
+  brevo_enabled: BREVO_ENABLED,
+  configured: (BREVO_ENABLED && !!process.env.BREVO_API_KEY) || !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+  sender: BREVO_ENABLED
+    ? (process.env.BREVO_SENDER_EMAIL || null)
+    : (process.env.GMAIL_USER ? process.env.GMAIL_USER.replace(/(.{2}).+(@.*)/, '$1***$2') : null)
 }));
 
 // ---------- PUBLIC CONFIG ----------
@@ -377,9 +608,11 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(403).json({ error: 'Account suspended' });
     }
 
+    const isFirstLogin = !user.last_login_at;
     const { access, refresh } = await issueTokens(user);
     await query(`UPDATE users SET last_login_at=NOW() WHERE id=$1`, [user.id]);
     await audit(user.id, user.role, 'login_success', 'user', user.id);
+    sendWelcomeEmail(user, isFirstLogin).catch(() => {});
 
     res.json({
       user: { id: user.id, email: user.email, role: user.role, phone: user.phone },
@@ -398,6 +631,7 @@ app.post('/api/auth/google', async (req, res) => {
     const { user, isNew } = await upsertOAuthUser('google', profile, role);
     const { access, refresh } = await issueTokens(user);
     await audit(user.id, user.role, 'oauth_login_google', 'user', user.id);
+    sendWelcomeEmail(user, isNew).catch(() => {});
     res.json({
       user: {
         id: user.id, email: user.email, role: user.role,
@@ -419,6 +653,7 @@ app.post('/api/auth/facebook', async (req, res) => {
     const { user, isNew } = await upsertOAuthUser('facebook', profile, role);
     const { access, refresh } = await issueTokens(user);
     await audit(user.id, user.role, 'oauth_login_facebook', 'user', user.id);
+    sendWelcomeEmail(user, isNew).catch(() => {});
     res.json({
       user: {
         id: user.id, email: user.email, role: user.role,
@@ -510,6 +745,7 @@ app.post('/api/auth/otp/verify', async (req, res) => {
 
     const { access, refresh } = await issueTokens(user);
     await audit(user.id, user.role, 'email_verified', 'user', user.id);
+    if (purpose === 'verify') sendWelcomeEmail(user, true).catch(() => {});
 
     res.json({
       ok: true,
@@ -799,6 +1035,22 @@ app.post('/api/agencies/bookings/:id/assign', auth, requireRole('agency'), async
     if (!result.rows[0]) return res.status(404).json({ error: 'Booking not found for your agency' });
     await addEvent(req.params.id, 'guard_assigned', req.user.userId, 'agency', { guard_id, guard_name: guard.rows[0].name });
     await audit(req.user.userId, 'agency', 'assign_guard', 'booking', req.params.id, { guard_id });
+    if (guard.rows[0].user_id) {
+      const gu = await query(`SELECT email FROM users WHERE id=$1`, [guard.rows[0].user_id]);
+      if (gu.rows[0]?.email) {
+        const b = result.rows[0];
+        sendEmail(gu.rows[0].email, `Job Assigned — ${b.booking_ref} (Acknowledge within 2 min)`, emailLayout({
+          title: 'You Have Been Assigned a Duty',
+          subtitle: 'Open your Guard Dashboard within 2 minutes to accept and generate the arrival code.',
+          badge: 'ACTION REQUIRED',
+          badgeBg: '#FEF2F2',
+          badgeColor: '#B91C1C',
+          bodyHtml: `<p style="font-size:14px;color:#374151;"><b>Booking:</b> ${b.booking_ref}<br><b>Service:</b> ${b.service_type}<br><b>Location:</b> ${b.location}</p>`,
+          ctaText: 'Accept Job Now',
+          ctaUrl: `${APP_URL}/guard.html`
+        })).catch(() => {});
+      }
+    }
     res.json(result.rows[0]);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -859,8 +1111,27 @@ app.post('/api/bookings', auth, requireRole('customer'), async (req, res) => {
     await audit(req.user.userId, 'customer', 'create_booking', 'booking', booking.id, { total });
 
     const user = await query(`SELECT email FROM users WHERE id=$1`, [req.user.userId]);
-    await sendEmail(user.rows[0].email, `BookMyGuard request received — ${ref}`,
-      `<p>Your booking request <b>${ref}</b> for ${service_type} is now matching with verified agencies.</p>`);
+    const custHtml = emailLayout({
+      title: `Booking Request Received — ${ref}`,
+      subtitle: 'We are matching your request with PSARA-verified agencies and nearby guards.',
+      badge: 'MATCHING',
+      badgeBg: '#EFF6FF',
+      badgeColor: '#1D4ED8',
+      bodyHtml: `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:16px;margin-bottom:16px;">
+          <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Service</td><td align="right" style="font-weight:700;text-transform:uppercase;">${service_type}</td></tr>
+          <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Location</td><td align="right" style="font-weight:600;">${location}</td></tr>
+          <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Duration &amp; Guards</td><td align="right" style="font-weight:600;">${duration_hours || 4}h · ${guard_count || 1} guard(s)</td></tr>
+          <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Estimated Total</td><td align="right" style="font-size:16px;font-weight:800;color:#FF6A00;">₹${total}</td></tr>
+        </table>
+        <div style="font-size:12px;color:#6B7280;text-align:center;">
+          <b>Requested ✓</b> &nbsp;→&nbsp; <b style="color:#1D4ED8;">Matching ●</b> &nbsp;→&nbsp; Guard Assigned &nbsp;→&nbsp; Confirmed
+        </div>`,
+      ctaText: 'Track Booking Status',
+      ctaUrl: `${APP_URL}/customer.html`
+    });
+    sendEmail(user.rows[0].email, `BookMyGuard request received — ${ref}`, custHtml).catch(() => {});
+    notifyNearbyGuardsAndAgencies(booking).catch(() => {});
 
     res.json(booking);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -1043,6 +1314,23 @@ app.post('/api/guards/jobs/:id/accept', auth, requireRole('guard'), async (req, 
     );
     if (!result.rows[0]) return res.status(404).json({ error: 'Job not available' });
     await addEvent(req.params.id, 'guard_confirmed', req.user.userId, 'guard', { arrival_code });
+    const cust = await query(`SELECT email FROM users WHERE id=$1`, [result.rows[0].customer_id]);
+    if (cust.rows[0]?.email) {
+      sendEmail(cust.rows[0].email, `Guard Confirmed — ${result.rows[0].booking_ref} (Arrival Code: ${arrival_code})`, emailLayout({
+        title: 'Your Guard is Confirmed!',
+        subtitle: `Share this 4-digit arrival code with your guard when they arrive for ${result.rows[0].booking_ref}.`,
+        badge: 'CONFIRMED',
+        badgeBg: '#ECFDF5',
+        badgeColor: '#047857',
+        bodyHtml: `
+          <div style="background:#FFF7ED;border:2px solid #FF6A00;border-radius:14px;padding:18px;text-align:center;">
+            <div style="font-size:11px;font-weight:700;color:#9A3412;letter-spacing:1px;text-transform:uppercase;">Arrival Code</div>
+            <div style="font-size:36px;font-weight:900;letter-spacing:10px;color:#0D1117;font-family:'Courier New',monospace;margin-top:4px;">${arrival_code}</div>
+          </div>`,
+        ctaText: 'View Booking in Dashboard',
+        ctaUrl: `${APP_URL}/customer.html`
+      })).catch(() => {});
+    }
     res.json(result.rows[0]);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
