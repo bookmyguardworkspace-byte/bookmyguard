@@ -345,7 +345,17 @@
       .product-grid { grid-template-columns: 1fr 1fr; }
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  </style>
+    .trust-strip { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; padding:10px 12px; background:rgba(16,185,129,0.09); border:1px solid rgba(16,185,129,0.28); border-radius:10px; font-size:12px; color:#A7F3D0; }
+  .trust-pill { display:inline-flex; align-items:center; gap:5px; font-weight:600; }
+  .rzp-badge { display:inline-block; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700; background:rgba(59,130,246,0.16); color:#93C5FD; border:1px solid rgba(59,130,246,0.35); }
+  .tab-content.active { animation: bmgFadeSlide .26s cubic-bezier(.22,1,.36,1) both; }
+  .modal-overlay:not(.hidden) .modal-card { animation: bmgModalPop .26s cubic-bezier(.22,1,.36,1) both; }
+  .booking-card, .glass, .tile, .product-card { transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease; }
+  .btn { transition: transform .15s ease, box-shadow .2s ease, opacity .2s ease; }
+  .btn:active { transform: scale(0.97); }
+  @keyframes bmgFadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  @keyframes bmgModalPop { from { opacity:0; transform:scale(0.96) translateY(10px); } to { opacity:1; transform:none; } }
+</style>
 </head>
 <body>
 
@@ -473,9 +483,22 @@
     <div class="section-head"><h2>Profile & Trust</h2></div>
 
     <div class="glass glass-lift" style="margin-bottom:14px">
-      <h3 style="margin-bottom:8px">Account</h3>
-      <div class="switch-row"><div class="label-wrap"><b>Email</b><p id="profEmail"></p></div></div>
+      <h3 style="margin-bottom:8px">Account &amp; Mobile Verification</h3>
+      <div class="switch-row"><div class="label-wrap"><b>Email</b><p id="profEmail"></p></div><span class="badge badge-completed">Verified ✓</span></div>
       <div class="switch-row"><div class="label-wrap"><b>Role</b><p>customer</p></div></div>
+      <div class="switch-row" style="margin-top:8px">
+        <div class="label-wrap"><b>Mobile Number</b><p id="profPhoneStatus">Not verified</p></div>
+        <span class="badge" id="profPhoneBadge">Unverified</span>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <input id="profPhoneInput" placeholder="+91 98XXXXXXXX" style="flex:1;min-width:180px;margin:0">
+        <button class="btn btn-sm" id="sendPhoneOtpBtn" type="button">Send Mobile OTP</button>
+      </div>
+      <div id="phoneOtpWrap" class="hidden" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="phoneOtpInput" placeholder="6-digit SMS OTP" maxlength="6" style="width:160px;margin:0">
+        <button class="btn btn-sm" id="verifyPhoneOtpBtn" type="button">Verify Mobile</button>
+        <span class="muted" id="phoneOtpHint" style="font-size:12px"></span>
+      </div>
     </div>
 
     <div class="glass glass-lift" style="margin-bottom:14px">
@@ -691,24 +714,49 @@
   </div>
 </div>
 
-<!-- CHECKOUT MODAL -->
+<!-- SAFETY SHOP CHECKOUT MODAL -->
 <div id="checkoutModal" class="modal-overlay hidden">
   <div class="modal-card modal-wide">
     <button class="modal-close" id="closeCheckout">×</button>
-    <h2>Checkout</h2>
-    <div id="checkoutSummary"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <h2>Secure Order Checkout</h2>
+      <span class="rzp-badge" id="shopRzpBadge">Razorpay</span>
+    </div>
+    <div id="checkoutSummary" class="price-box"></div>
     <label>Delivery address</label>
-    <input id="deliveryAddress" placeholder="Full address">
-    <label>Phone</label>
-    <input id="deliveryPhone" placeholder="+91...">
-    <label>Payment method</label>
-    <select id="paymentMethod">
-      <option value="cod">Cash on Delivery</option>
-      <option value="upi">UPI</option>
-      <option value="card">Card</option>
-    </select>
-    <button class="btn btn-block" id="placeOrderBtn">Place Order</button>
+    <input id="deliveryAddress" placeholder="Full delivery address">
+    <label>Contact phone</label>
+    <input id="deliveryPhone" placeholder="+91 98XXXXXXXX">
+    <div class="trust-strip">
+      <span class="trust-pill">🔒 256-bit SSL Encrypted</span>
+      <span class="trust-pill">🛡️ Razorpay Verified Checkout (UPI / Cards / NetBanking)</span>
+      <span class="trust-pill">✓ Instant Order Confirmation</span>
+    </div>
+    <button class="btn btn-block btn-lg" id="placeOrderBtn">Pay Securely with Razorpay</button>
     <p class="error" id="checkoutError"></p>
+  </div>
+</div>
+
+<!-- BOOKING CHECKOUT MODAL -->
+<div id="bookingCheckoutModal" class="modal-overlay hidden">
+  <div class="modal-card modal-wide">
+    <button class="modal-close" id="closeBookingCheckout">×</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <h2>Booking Checkout Summary</h2>
+      <span class="rzp-badge" id="bookingRzpBadge">Razorpay</span>
+    </div>
+    <p class="muted" style="margin-bottom:10px">Review full booking details and complete secure payment to prioritize dispatch.</p>
+    <div id="bookingCheckoutSummary" class="price-box"></div>
+    <div class="trust-strip">
+      <span class="trust-pill">🛡️ PSARA-Verified Agencies Only</span>
+      <span class="trust-pill">🔑 4-Digit Guard Arrival Code</span>
+      <span class="trust-pill">↩️ 100% Refund &gt;24h · 50% 12–24h</span>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button class="btn btn-secondary" id="payLaterBtn" style="flex:1">Pay Later</button>
+      <button class="btn btn-lg" id="payBookingNowBtn" style="flex:2">Proceed to Pay</button>
+    </div>
+    <p class="error" id="bookingCheckoutError"></p>
   </div>
 </div>
 
@@ -765,7 +813,16 @@ setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?800:3400);
       const meRes = await fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } });
       if (!meRes.ok) { localStorage.clear(); window.location.href = '/'; return; }
       const me = await meRes.json();
-      if (me.role !== 'customer') { window.location.href = '/'; }
+      if (me.role !== 'customer') { window.location.href = '/'; return; }
+      if (me.phone) {
+        const inp = $('profPhoneInput'); if (inp) inp.value = me.phone;
+        const st = $('profPhoneStatus'); if (st) st.textContent = me.phone;
+      }
+      const b = $('profPhoneBadge');
+      if (b && me.phone_verified) {
+        b.textContent = 'Verified ✓';
+        b.classList.add('badge-completed');
+      }
     } catch {}
   })();
 
@@ -898,30 +955,145 @@ setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?800:3400);
       `<div class="cart-total"><span>Total</span><span>₹${getCartTotal()}</span></div>`;
   };
   $('closeCheckout').onclick = () => $('checkoutModal').classList.add('hidden');
+  async function launchRazorpayFlow({ bookingId = null, amount = 0, description = 'BookMyGuard Payment', onSuccess, onError }) {
+    try {
+      const ordRes = await fetch('/api/payments/razorpay/order', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(bookingId ? { booking_id: bookingId } : { amount })
+      });
+      const ord = await ordRes.json();
+      if (!ordRes.ok) { onError(ord.error || 'Could not initiate payment'); return; }
+
+      if (ord.demo) {
+        const okDemo = confirm(`[Razorpay Demo Mode]\n\nAmount: ₹${(ord.amount / 100).toFixed(2)}\nOrder ID: ${ord.order_id}\n\nClick OK to simulate a successful Razorpay payment.`);
+        if (!okDemo) { onError('Payment cancelled'); return; }
+        const verRes = await fetch('/api/payments/razorpay/verify', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            booking_id: bookingId,
+            razorpay_order_id: ord.order_id,
+            razorpay_payment_id: 'pay_demo_' + Date.now(),
+            demo: true
+          })
+        });
+        const ver = await verRes.json();
+        if (!verRes.ok) { onError(ver.error || 'Verification failed'); return; }
+        onSuccess(ver);
+        return;
+      }
+
+      if (!window.Razorpay) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          s.onload = resolve;
+          s.onerror = () => reject(new Error('Failed to load Razorpay SDK'));
+          document.head.appendChild(s);
+        });
+      }
+
+      const rzp = new window.Razorpay({
+        key: ord.key_id,
+        amount: ord.amount,
+        currency: ord.currency,
+        name: 'BookMyGuard',
+        description,
+        order_id: ord.order_id,
+        prefill: { email: user.email || '' },
+        theme: { color: '#FF6A00' },
+        handler: async (resp) => {
+          const verRes = await fetch('/api/payments/razorpay/verify', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({
+              booking_id: bookingId,
+              razorpay_order_id: resp.razorpay_order_id,
+              razorpay_payment_id: resp.razorpay_payment_id,
+              razorpay_signature: resp.razorpay_signature
+            })
+          });
+          const ver = await verRes.json();
+          if (!verRes.ok) { onError(ver.error || 'Payment verification failed'); return; }
+          onSuccess(ver);
+        }
+      });
+      rzp.on('payment.failed', (resp) => onError(resp.error?.description || 'Payment failed'));
+      rzp.open();
+    } catch (e) {
+      onError(e.message || 'Payment error');
+    }
+  }
+
   $('placeOrderBtn').onclick = () => {
     const addr = $('deliveryAddress').value.trim();
     const phone = $('deliveryPhone').value.trim();
-    if (!addr || !phone) { $('checkoutError').textContent = 'Please fill address and phone'; return; }
-    const order = {
-      id: Date.now(),
-      items: [...cart],
-      total: getCartTotal(),
-      address: addr,
-      phone,
-      payment: $('paymentMethod').value,
-      status: 'pending',
-      created_at: new Date().toISOString()
-    };
-    orders.push(order);
-    saveOrders();
-    cart = [];
-    saveCart();
-    $('checkoutModal').classList.add('hidden');
+    if (!addr || !phone) { $('checkoutError').textContent = 'Please fill delivery address and phone'; return; }
     $('checkoutError').textContent = '';
-    activateTab('orders');
-    loadOrders();
-    alert(`Order #${order.id} placed! Total: ₹${order.total}`);
+    $('placeOrderBtn').disabled = true;
+    launchRazorpayFlow({
+      amount: getCartTotal(),
+      description: 'BookMyGuard Safety Shop Order',
+      onSuccess: (ver) => {
+        $('placeOrderBtn').disabled = false;
+        const order = {
+          id: Date.now(),
+          items: [...cart],
+          total: getCartTotal(),
+          address: addr,
+          phone,
+          payment: 'razorpay (' + ver.payment_id + ')',
+          status: 'paid',
+          created_at: new Date().toISOString()
+        };
+        orders.push(order);
+        saveOrders();
+        cart = [];
+        saveCart();
+        $('checkoutModal').classList.add('hidden');
+        alert('Payment successful! Order confirmed.');
+        activateTab('orders');
+      },
+      onError: (msg) => {
+        $('placeOrderBtn').disabled = false;
+        $('checkoutError').textContent = msg;
+      }
+    });
   };
+
+  // MOBILE OTP VERIFICATION
+  $('sendPhoneOtpBtn')?.addEventListener('click', async () => {
+    const phone = $('profPhoneInput').value.trim();
+    if (!phone) return alert('Enter a mobile number');
+    $('sendPhoneOtpBtn').disabled = true;
+    const res = await fetch('/api/auth/phone/send', {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone })
+    });
+    const data = await res.json().catch(() => ({}));
+    $('sendPhoneOtpBtn').disabled = false;
+    if (!res.ok) return alert(data.error || 'Could not send mobile OTP');
+    $('phoneOtpWrap').classList.remove('hidden');
+    $('phoneOtpHint').textContent = data.dev_code ? `Demo SMS OTP: ${data.dev_code}` : 'OTP sent via SMS';
+  });
+
+  $('verifyPhoneOtpBtn')?.addEventListener('click', async () => {
+    const phone = $('profPhoneInput').value.trim();
+    const code = $('phoneOtpInput').value.trim();
+    if (!code) return alert('Enter the 6-digit SMS code');
+    $('verifyPhoneOtpBtn').disabled = true;
+    const res = await fetch('/api/auth/phone/verify', {
+      method: 'POST', headers: authHeaders(), body: JSON.stringify({ phone, code })
+    });
+    const data = await res.json().catch(() => ({}));
+    $('verifyPhoneOtpBtn').disabled = false;
+    if (!res.ok) return alert(data.error || 'Mobile verification failed');
+    $('profPhoneStatus').textContent = data.phone;
+    $('profPhoneBadge').textContent = 'Verified ✓';
+    $('profPhoneBadge').classList.add('badge-completed');
+    $('phoneOtpWrap').classList.add('hidden');
+    alert('Mobile number verified!');
+  });
 
   // ==================== SPLASH & REVEAL ====================
   function runSplash() {
@@ -1154,7 +1326,7 @@ setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?800:3400);
     const data = await res.json();
     if (!res.ok) { $('bookingError').textContent = data.error || 'Failed'; return; }
     $('bookingModal').classList.add('hidden');
-    activateTab('bookings');
+    openBookingCheckout(data);
     loadBookings();
   };
 
@@ -1249,6 +1421,8 @@ setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?800:3400);
         ${hasCoords ? `<div class="mini-map" data-lat="${b.lat}" data-lng="${b.lng}"></div>
           <p class="booking-meta">📍 ${Number(b.lat).toFixed(5)}, ${Number(b.lng).toFixed(5)} · <a href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}" target="_blank" style="color:var(--orange);text-decoration:underline">Open in Maps</a></p>` : ''}
         <div class="booking-actions">
+          ${isActive && b.payment_status !== 'paid' ? `<button class="btn btn-sm" onclick="openBookingCheckoutById(${b.id})">Pay ₹${b.price_total || 0}</button>` : ''}
+          ${b.payment_status === 'paid' ? `<span class="badge badge-completed" style="align-self:center">Paid ✓</span>` : ''}
           <button class="btn btn-secondary btn-sm" onclick="openDetail(${b.id})">Timeline</button>
           ${isActive ? `
             <button class="btn btn-danger btn-sm" onclick="openCancel(${b.id})">Cancel</button>
@@ -1263,6 +1437,52 @@ setTimeout(end,matchMedia('(prefers-reduced-motion:reduce)').matches?800:3400);
   }
 
   window.copyRef = (ref) => { navigator.clipboard?.writeText(ref); alert('Booking ref copied: ' + ref); };
+
+  let checkoutBooking = null;
+  window.openBookingCheckoutById = (id) => {
+    const b = allBookings.find(x => x.id === id);
+    if (b) openBookingCheckout(b);
+  };
+  function openBookingCheckout(b) {
+    checkoutBooking = b;
+    const total = Number(b.price_total || 0);
+    const fee = Number(b.bmg_fee || Math.round(total * 0.12));
+    const base = total - fee;
+    $('bookingCheckoutSummary').innerHTML = `
+      <div class="price-row"><span>Booking Ref</span><b>${b.booking_ref}</b></div>
+      <div class="price-row"><span>Service</span><b style="text-transform:uppercase">${b.service_type}</b></div>
+      <div class="price-row"><span>Location</span><span>${b.location}</span></div>
+      <div class="price-row"><span>Schedule</span><span>${new Date(b.scheduled_at).toLocaleString()} · ${b.duration_hours}h × ${b.guard_count} guard(s)</span></div>
+      <div class="price-row"><span>Guard &amp; Agency Charge</span><span>₹${base}</span></div>
+      <div class="price-row"><span>Platform Fee (12%)</span><span>₹${fee}</span></div>
+      <div class="price-row total"><span>Total Payable</span><span>₹${total}</span></div>
+    `;
+    $('payBookingNowBtn').textContent = `Proceed to Pay ₹${total}`;
+    $('bookingCheckoutError').textContent = '';
+    $('bookingCheckoutModal').classList.remove('hidden');
+  }
+  $('closeBookingCheckout').onclick = () => $('bookingCheckoutModal').classList.add('hidden');
+  $('payLaterBtn').onclick = () => { $('bookingCheckoutModal').classList.add('hidden'); activateTab('bookings'); };
+  $('payBookingNowBtn').onclick = () => {
+    if (!checkoutBooking) return;
+    $('payBookingNowBtn').disabled = true;
+    $('bookingCheckoutError').textContent = '';
+    launchRazorpayFlow({
+      bookingId: checkoutBooking.id,
+      description: `BookMyGuard — ${checkoutBooking.booking_ref}`,
+      onSuccess: () => {
+        $('payBookingNowBtn').disabled = false;
+        $('bookingCheckoutModal').classList.add('hidden');
+        alert('Payment confirmed! Your booking is prioritized.');
+        activateTab('bookings');
+        loadBookings();
+      },
+      onError: (msg) => {
+        $('payBookingNowBtn').disabled = false;
+        $('bookingCheckoutError').textContent = msg;
+      }
+    });
+  };
 
   $('refreshBookings').onclick = () => loadBookings();
   $('refreshBook').onclick = () => loadBookings();

@@ -455,7 +455,14 @@
       .item-actions .btn { flex: 1; }
       .btn { padding: 8px 12px; font-size: 12px; }
     }
-  </style>
+    .panel.active, .panel:not(.hidden) { animation: bmgFadeSlide .24s cubic-bezier(.22,1,.36,1) both; }
+  .modal-overlay:not(.hidden) .modal-card { animation: bmgModalPop .24s cubic-bezier(.22,1,.36,1) both; }
+  .item-card, .job-card, .glass, .stat { transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease; }
+  .btn { transition: transform .15s ease, opacity .2s ease; }
+  .btn:active { transform: scale(0.97); }
+  @keyframes bmgFadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  @keyframes bmgModalPop { from { opacity:0; transform:scale(0.96) translateY(10px); } to { opacity:1; transform:none; } }
+</style>
 </head>
 <body>
 

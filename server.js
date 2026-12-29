@@ -452,6 +452,8 @@ app.get('/api/config', async (req, res) => {
       google_client_id: process.env.GOOGLE_CLIENT_ID || null,
       facebook_app_id: process.env.FACEBOOK_APP_ID || null,
       email_configured: BREVO_ENABLED || !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+      razorpay_mode: (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) ? 'live' : 'demo',
+      sms_enabled: process.env.SMS_ENABLED === 'true',
       node_env: NODE_ENV,
       ...cfg
     });
@@ -849,6 +851,210 @@ app.post('/api/auth/logout', auth, async (req, res) => {
     }
     await audit(req.user.userId, req.user.role, 'logout', 'user', req.user.userId);
     res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ---------- MOBILE OTP VERIFICATION ----------
+function normalizePhone(raw) {
+  const digits = String(raw || '').replace(/[^\d+]/g, '');
+  if (/^\d{10}$/.test(digits)) return '+91' + digits;
+  if (/^91\d{10}$/.test(digits)) return '+' + digits;
+  return digits;
+}
+
+app.post('/api/auth/phone/send', auth, async (req, res) => {
+  try {
+    if (!rateLimit(`phone_send:${req.user.userId}`, 5, 600)) {
+      return res.status(429).json({ error: 'Too many mobile OTP requests. Please wait.' });
+    }
+    const normPhone = normalizePhone(req.body?.phone);
+    if (!/^\+\d{10,15}$/.test(normPhone)) {
+      return res.status(400).json({ error: 'Enter a valid 10-digit or E.164 mobile number' });
+    }
+
+    const last = await query(
+      `SELECT created_at FROM otp_codes WHERE phone=$1 AND channel='sms' ORDER BY created_at DESC LIMIT 1`,
+      [normPhone]
+    );
+    if (last.rows[0]) {
+      const elapsedSec = (Date.now() - new Date(last.rows[0].created_at).getTime()) / 1000;
+      if (elapsedSec < 45) {
+        const wait = Math.ceil(45 - elapsedSec);
+        return res.status(429).json({ error: `Please wait ${wait}s before resending SMS OTP`, wait });
+      }
+    }
+
+    const code = generateOtp();
+    await query(
+      `INSERT INTO otp_codes (email, code, purpose, expires_at, channel, phone)
+       VALUES ($1,$2,'phone_verify', NOW() + INTERVAL '10 minutes', 'sms', $3)`,
+      [req.user.email || 'user', code, normPhone]
+    );
+
+    const smsEnabled = process.env.SMS_ENABLED === 'true';
+    if (smsEnabled && process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_PHONE_NUMBER) {
+      const authStr = Buffer.from(`${process.env.TWILIO_ACCOUNT_SID}:${process.env.TWILIO_AUTH_TOKEN}`).toString('base64');
+      await fetch(`https://api.twilio.com/2010-04-01/Accounts/${process.env.TWILIO_ACCOUNT_SID}/Messages.json`, {
+        method: 'POST',
+        headers: { 'Authorization': `Basic ${authStr}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          From: process.env.TWILIO_PHONE_NUMBER,
+          To: normPhone,
+          Body: `Your BookMyGuard verification code is ${code}. Valid for 10 minutes.`
+        })
+      });
+    } else if (smsEnabled && process.env.MSG91_AUTH_KEY && process.env.MSG91_TEMPLATE_ID) {
+      await fetch('https://control.msg91.com/api/v5/otp', {
+        method: 'POST',
+        headers: { 'authkey': process.env.MSG91_AUTH_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          template_id: process.env.MSG91_TEMPLATE_ID,
+          mobile: normPhone.replace('+', ''),
+          otp: code
+        })
+      });
+    } else {
+      console.log(`[SMS SKIPPED — Demo Mode] phone=${normPhone} | code=${code}`);
+    }
+
+    res.json({
+      ok: true,
+      phone: normPhone,
+      dev_code: smsEnabled ? undefined : code
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/auth/phone/verify', auth, async (req, res) => {
+  try {
+    const normPhone = normalizePhone(req.body?.phone);
+    const normCode = String(req.body?.code || '').trim();
+    if (!normPhone || !normCode) return res.status(400).json({ error: 'Phone and code required' });
+
+    const result = await query(
+      `SELECT * FROM otp_codes WHERE phone=$1 AND channel='sms' AND purpose='phone_verify' AND used=false AND expires_at > NOW()
+       ORDER BY created_at DESC LIMIT 1`,
+      [normPhone]
+    );
+    const otp = result.rows[0];
+    if (!otp) return res.status(400).json({ error: 'Invalid or expired mobile OTP' });
+    if (otp.attempts >= 5) {
+      await query(`UPDATE otp_codes SET used=true WHERE id=$1`, [otp.id]);
+      return res.status(429).json({ error: 'Too many wrong attempts. Request a new code.' });
+    }
+    if (otp.code !== normCode) {
+      await query(`UPDATE otp_codes SET attempts = attempts + 1 WHERE id=$1`, [otp.id]);
+      return res.status(400).json({ error: 'Invalid mobile OTP code' });
+    }
+
+    await query(`UPDATE otp_codes SET used=true WHERE id=$1`, [otp.id]);
+    await query(`UPDATE users SET phone=$1, phone_verified=true WHERE id=$2`, [normPhone, req.user.userId]);
+    await audit(req.user.userId, req.user.role, 'phone_verified', 'user', req.user.userId, { phone: normPhone });
+    res.json({ ok: true, phone: normPhone, phone_verified: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ---------- RAZORPAY PAYMENT GATEWAY (DEMO + LIVE) ----------
+app.post('/api/payments/razorpay/order', auth, requireRole('customer'), async (req, res) => {
+  try {
+    const { booking_id, amount: rawAmount } = req.body || {};
+    let amountInr = Number(rawAmount || 0);
+    let receipt = 'bmg_shop_' + Date.now();
+    let booking = null;
+
+    if (booking_id) {
+      const bRes = await query(`SELECT * FROM bookings WHERE id=$1 AND customer_id=$2`, [booking_id, req.user.userId]);
+      booking = bRes.rows[0];
+      if (!booking) return res.status(404).json({ error: 'Booking not found' });
+      amountInr = Number(booking.price_total || 0);
+      receipt = booking.booking_ref;
+    }
+
+    if (!amountInr || amountInr <= 0) return res.status(400).json({ error: 'Invalid payment amount' });
+    const amountPaise = Math.round(amountInr * 100);
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (keyId && keySecret) {
+      const authStr = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+      const rzpRes = await fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: { 'Authorization': `Basic ${authStr}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: amountPaise, currency: 'INR', receipt })
+      });
+      const rzpData = await rzpRes.json();
+      if (!rzpRes.ok) return res.status(502).json({ error: rzpData.error?.description || 'Razorpay order failed' });
+      return res.json({
+        demo: false,
+        key_id: keyId,
+        order_id: rzpData.id,
+        amount: rzpData.amount,
+        currency: rzpData.currency,
+        receipt
+      });
+    }
+
+    res.json({
+      demo: true,
+      key_id: 'rzp_test_demo',
+      order_id: 'order_demo_' + Date.now(),
+      amount: amountPaise,
+      currency: 'INR',
+      receipt
+    });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/payments/razorpay/verify', auth, requireRole('customer'), async (req, res) => {
+  try {
+    const { booking_id, razorpay_order_id, razorpay_payment_id, razorpay_signature, demo } = req.body || {};
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (process.env.RAZORPAY_KEY_ID && keySecret) {
+      const expected = crypto
+        .createHmac('sha256', keySecret)
+        .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+        .digest('hex');
+      if (expected !== razorpay_signature) {
+        await audit(req.user.userId, 'customer', 'payment_signature_failed', 'booking', booking_id || null);
+        return res.status(400).json({ error: 'Payment signature verification failed' });
+      }
+    } else if (!demo) {
+      return res.status(400).json({ error: 'Live Razorpay keys not configured' });
+    }
+
+    const paymentId = razorpay_payment_id || ('pay_demo_' + Date.now());
+    if (booking_id) {
+      const upd = await query(
+        `UPDATE bookings SET payment_status='paid', updated_at=NOW()
+         WHERE id=$1 AND customer_id=$2 RETURNING *`,
+        [booking_id, req.user.userId]
+      );
+      if (!upd.rows[0]) return res.status(404).json({ error: 'Booking not found' });
+      await addEvent(booking_id, 'payment_paid', req.user.userId, 'customer', { payment_id: paymentId, demo: !!demo });
+      await audit(req.user.userId, 'customer', 'payment_verified', 'booking', booking_id, { payment_id: paymentId, demo: !!demo });
+
+      const uRes = await query(`SELECT email FROM users WHERE id=$1`, [req.user.userId]);
+      if (uRes.rows[0]?.email) {
+        const b = upd.rows[0];
+        sendEmail(uRes.rows[0].email, `Payment Receipt — ${b.booking_ref}`, emailLayout({
+          title: 'Payment Confirmed',
+          subtitle: `Thank you! Your payment for ${b.booking_ref} has been verified.`,
+          badge: demo ? 'DEMO PAID' : 'PAID',
+          badgeBg: '#ECFDF5',
+          badgeColor: '#047857',
+          bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:16px;">
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Booking Ref</td><td align="right" style="font-weight:800;">${b.booking_ref}</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Payment ID</td><td align="right" style="font-family:monospace;font-size:12px;">${paymentId}</td></tr>
+            <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Amount Paid</td><td align="right" style="font-size:16px;font-weight:800;color:#047857;">₹${b.price_total}</td></tr>
+          </table>`,
+          ctaText: 'View Booking',
+          ctaUrl: `${APP_URL}/customer.html`
+        })).catch(() => {});
+      }
+    }
+
+    res.json({ ok: true, payment_status: 'paid', payment_id: paymentId });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
