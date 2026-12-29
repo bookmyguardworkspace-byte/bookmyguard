@@ -706,15 +706,38 @@
 <div id="addGuardModal" class="modal-overlay hidden">
   <div class="modal-card">
     <button class="modal-close" id="closeAddGuard">×</button>
-    <h2>Add Guard</h2>
-    <p class="muted" style="margin-bottom:10px">Guards belong to your agency. You pay them; BMG does not.</p>
-    <label>Guard name</label>
-    <input id="newGuardName" placeholder="Ravi Kumar">
-    <label>Phone</label>
-    <input id="newGuardPhone" placeholder="+91...">
-    <label>Skills (comma separated)</label>
-    <input id="newGuardSkills" placeholder="event, personal, corporate">
-    <button class="btn btn-block" id="submitAddGuard">Add Guard</button>
+    <h2>Add Trusted Guard</h2>
+    <p class="muted" style="margin-bottom:10px">Provide complete verified guard details. Admin will recheck and email login credentials to the guard.</p>
+    <label>Full name *</label>
+    <input id="newGuardName" placeholder="Ramesh Kumar S.">
+    <label>Guard Email (for login credentials) *</label>
+    <input id="newGuardEmail" type="email" placeholder="guard@example.com">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><label>Phone *</label><input id="newGuardPhone" placeholder="+91 98XXXXXXXX"></div>
+      <div><label>Experience (years) *</label><input id="newGuardExp" type="number" min="0" value="2"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div>
+        <label>ID Proof Type *</label>
+        <select id="newGuardIdType">
+          <option value="Aadhaar">Aadhaar</option>
+          <option value="PAN">PAN</option>
+          <option value="Driving Licence">Driving Licence</option>
+          <option value="Voter ID">Voter ID</option>
+          <option value="PSARA Guard ID">PSARA Guard ID</option>
+        </select>
+      </div>
+      <div><label>ID Proof Number *</label><input id="newGuardIdNum" placeholder="XXXX-XXXX-1234"></div>
+    </div>
+    <label>Residential Address *</label>
+    <input id="newGuardAddress" placeholder="Full residential address">
+    <label>Skills (comma separated) *</label>
+    <input id="newGuardSkills" placeholder="event, crowd_control, first_aid">
+    <label style="display:flex;align-items:flex-start;gap:8px;text-transform:none;letter-spacing:0;font-size:12.5px;margin:8px 0 12px;cursor:pointer">
+      <input id="newGuardTrusted" type="checkbox" style="width:auto;margin:2px 0 0">
+      <span>🛡️ <b>Trusted Guard Attestation:</b> I confirm this guard's ID, address, and PSARA background check are verified by our agency.</span>
+    </label>
+    <button class="btn btn-block" id="submitAddGuard">Add Guard &amp; Request Admin Verification</button>
     <p class="error" id="addGuardError"></p>
   </div>
 </div>
@@ -1024,10 +1047,17 @@
     $('guardsList').innerHTML = allGuards.length ? allGuards.map(g => `
       <div class="item-card">
         <div class="item-top">
-          <b>${g.name}</b>
-          <span class="badge badge-${g.status}">${g.status}</span>
+          <div>
+            <b>${g.name}</b>
+            ${g.trusted_badge ? '<span class="badge badge-verified" style="margin-left:6px">🛡️ Trusted</span>' : ''}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge badge-${g.verification_status === 'approved' ? 'verified' : (g.verification_status === 'rejected' ? 'rejected' : 'pending')}">${g.verification_status === 'approved' ? 'Credentials Active' : (g.verification_status === 'rejected' ? 'Rejected' : 'Pending Admin Check')}</span>
+            <span class="badge badge-${g.status}">${g.status}</span>
+          </div>
         </div>
-        <p class="item-meta">Phone: ${g.phone || '—'} · Skills: ${(g.skills || []).join(', ') || '—'}</p>
+        <p class="item-meta">Email: ${g.email || '—'} · Phone: ${g.phone || '—'} · Exp: ${g.experience_years || 0} yrs</p>
+        <p class="item-meta">ID: ${g.id_proof_type || '—'} ${g.id_proof_number || ''} · Skills: ${(g.skills || []).join(', ') || '—'}</p>
         <p class="item-meta">Guard #${g.id} · added ${new Date(g.created_at).toLocaleDateString()}</p>
       </div>
     `).join('') : emptyState('No guards yet', 'Add guards to assign to bookings.');
@@ -1035,8 +1065,13 @@
 
   window.openAddGuard = () => {
     $('newGuardName').value = '';
+    $('newGuardEmail').value = '';
     $('newGuardPhone').value = '';
+    $('newGuardExp').value = '2';
+    $('newGuardIdNum').value = '';
+    $('newGuardAddress').value = '';
     $('newGuardSkills').value = '';
+    $('newGuardTrusted').checked = false;
     $('addGuardError').textContent = '';
     $('addGuardModal').classList.remove('hidden');
   };
@@ -1044,16 +1079,36 @@
   $('submitAddGuard').onclick = async () => {
     const body = {
       name: $('newGuardName').value.trim(),
-      phone: $('newGuardPhone').value.trim() || null,
-      skills: $('newGuardSkills').value.split(',').map(s => s.trim()).filter(Boolean)
+      email: $('newGuardEmail').value.trim(),
+      phone: $('newGuardPhone').value.trim(),
+      experience_years: Number($('newGuardExp').value || 0),
+      id_proof_type: $('newGuardIdType').value,
+      id_proof_number: $('newGuardIdNum').value.trim(),
+      address: $('newGuardAddress').value.trim(),
+      skills: $('newGuardSkills').value.split(',').map(s => s.trim()).filter(Boolean),
+      trusted_attestation: $('newGuardTrusted').checked
     };
-    if (!body.name) { $('addGuardError').textContent = 'Name required'; return; }
+    if (!body.name || !body.email || !body.phone || !body.id_proof_number || !body.address) {
+      $('addGuardError').textContent = 'Please fill all required guard details';
+      return;
+    }
+    if (!body.trusted_attestation) {
+      $('addGuardError').textContent = 'Please check the Trusted Guard Attestation box';
+      return;
+    }
+    $('submitAddGuard').disabled = true;
     const res = await fetch('/api/agencies/guards', {
       method: 'POST', headers: headers(), body: JSON.stringify(body)
     });
+    $('submitAddGuard').disabled = false;
     const data = await res.json();
-    if (res.ok) { $('addGuardModal').classList.add('hidden'); loadGuards(); }
-    else $('addGuardError').textContent = data.error || 'Failed';
+    if (res.ok) {
+      $('addGuardModal').classList.add('hidden');
+      alert('Guard added! Admin has been notified to recheck details and send login credentials.');
+      loadGuards();
+    } else {
+      $('addGuardError').textContent = data.error || 'Failed';
+    }
   };
 
   // ---------- MONEY ----------

@@ -1246,17 +1246,69 @@ app.get('/api/agencies/guards', auth, requireRole('agency'), async (req, res) =>
 
 app.post('/api/agencies/guards', auth, requireRole('agency'), async (req, res) => {
   try {
-    const agency = await query(`SELECT id FROM agencies WHERE user_id=$1`, [req.user.userId]);
+    const agency = await query(`SELECT id, name, status FROM agencies WHERE user_id=$1`, [req.user.userId]);
     if (!agency.rows[0]) return res.status(404).json({ error: 'No agency profile' });
-    const { name, phone, skills } = req.body;
-    if (!name) return res.status(400).json({ error: 'Guard name required' });
+    const {
+      name, email, phone, skills,
+      id_proof_type, id_proof_number, address, experience_years, trusted_attestation
+    } = req.body || {};
+
+    const normEmail = String(email || '').trim().toLowerCase();
+    if (!name || !normEmail || !phone || !id_proof_type || !id_proof_number || !address) {
+      return res.status(400).json({ error: 'All guard details (name, email, phone, ID proof, address) are required' });
+    }
+    if (!trusted_attestation) {
+      return res.status(400).json({ error: 'Please attest the Trusted Guard background check before adding' });
+    }
+
     const result = await query(
-      `INSERT INTO guards (agency_id, name, phone, skills, status)
-       VALUES ($1,$2,$3,$4,'available') RETURNING *`,
-      [agency.rows[0].id, name, phone || null, skills || []]
+      `INSERT INTO guards (
+         agency_id, name, email, phone, skills, status,
+         id_proof_type, id_proof_number, address, experience_years,
+         trusted_badge, verification_status
+       )
+       VALUES ($1,$2,$3,$4,$5,'available',$6,$7,$8,$9,TRUE,'pending')
+       RETURNING *`,
+      [
+        agency.rows[0].id,
+        String(name).trim(),
+        normEmail,
+        String(phone).trim(),
+        Array.isArray(skills) ? skills : [],
+        String(id_proof_type).trim(),
+        String(id_proof_number).trim(),
+        String(address).trim(),
+        Number(experience_years || 0)
+      ]
     );
-    await audit(req.user.userId, 'agency', 'add_guard', 'guard', result.rows[0].id);
-    res.json(result.rows[0]);
+    const guard = result.rows[0];
+    await audit(req.user.userId, 'agency', 'add_guard', 'guard', guard.id, {
+      email: normEmail, id_proof_type, trusted_badge: true
+    });
+
+    // Notify admins to recheck guard details and issue login credentials
+    const admins = await query(`SELECT email FROM users WHERE role='admin' AND email IS NOT NULL`);
+    for (const adm of admins.rows) {
+      sendEmail(adm.email, `New Guard Added for Recheck — ${guard.name} (${agency.rows[0].name})`, emailLayout({
+        title: 'New Guard Pending Admin Verification',
+        subtitle: `${agency.rows[0].name} submitted a new Trusted Guard. Please recheck details and issue login credentials.`,
+        badge: 'GUARD VERIFY',
+        badgeBg: '#FEF3C7',
+        badgeColor: '#B45309',
+        bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:16px;">
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">Guard Name</td><td align="right" style="font-weight:700;">${guard.name}</td></tr>
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">Email</td><td align="right" style="font-weight:600;">${normEmail}</td></tr>
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">Phone</td><td align="right" style="font-weight:600;">${guard.phone}</td></tr>
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">ID Proof</td><td align="right" style="font-weight:600;">${guard.id_proof_type}: ${guard.id_proof_number}</td></tr>
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">Experience</td><td align="right" style="font-weight:600;">${guard.experience_years} yrs</td></tr>
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">Trusted Badge</td><td align="right" style="font-weight:700;color:#047857;">Agency Attested ✓</td></tr>
+        </table>`,
+        ctaText: 'Review & Issue Credentials in Admin',
+        ctaUrl: `${APP_URL}/admin.html`
+      })).catch(() => {});
+    }
+
+    res.json(guard);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -1270,6 +1322,8 @@ app.post('/api/agencies/bookings/:id/assign', auth, requireRole('agency'), async
     if (!guard.rows[0]) return res.status(404).json({ error: 'Guard not in your agency' });
     if (guard.rows[0].status === 'on_duty')
       return res.status(400).json({ error: 'Guard is already on duty' });
+    if (guard.rows[0].verification_status === 'rejected')
+      return res.status(400).json({ error: 'Guard verification was rejected by admin' });
 
     const result = await query(
       `UPDATE bookings SET guard_id=$1, status='guard_assigned', updated_at=NOW()
@@ -1745,6 +1799,110 @@ app.get('/api/admin/guards', auth, requireRole('admin'), async (req, res) => {
        ORDER BY g.created_at DESC`
     );
     res.json(result.rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/admin/guards/:id/approve', auth, requireRole('admin'), async (req, res) => {
+  try {
+    const { action = 'approve', username_email, temp_password, reason } = req.body || {};
+    const gRes = await query(
+      `SELECT g.*, a.name AS agency_name FROM guards g LEFT JOIN agencies a ON g.agency_id=a.id WHERE g.id=$1`,
+      [req.params.id]
+    );
+    const guard = gRes.rows[0];
+    if (!guard) return res.status(404).json({ error: 'Guard not found' });
+
+    if (action === 'reject') {
+      const rej = await query(
+        `UPDATE guards SET verification_status='rejected', rejection_reason=$1, verified_by=$2, verified_at=NOW()
+         WHERE id=$3 RETURNING *`,
+        [reason || 'Details did not pass verification', req.user.userId, guard.id]
+      );
+      await audit(req.user.userId, 'admin', 'reject_guard', 'guard', guard.id, { reason });
+      return res.json({ ok: true, guard: rej.rows[0] });
+    }
+
+    const normEmail = String(username_email || guard.email || '').trim().toLowerCase();
+    if (!normEmail || !normEmail.includes('@')) {
+      return res.status(400).json({ error: 'Valid guard email (username) is required to issue credentials' });
+    }
+
+    const plainPassword = (temp_password && String(temp_password).trim().length >= 8)
+      ? String(temp_password).trim()
+      : 'BMG@' + crypto.randomBytes(4).toString('hex');
+    const hash = await bcrypt.hash(plainPassword, 10);
+
+    // Create or update guard's user account
+    let userId = guard.user_id;
+    const existingUser = await query(`SELECT id FROM users WHERE email=$1`, [normEmail]);
+    if (existingUser.rows[0]) {
+      userId = existingUser.rows[0].id;
+      await query(
+        `UPDATE users SET password_hash=$1, role='guard', status='active', email_verified=true, phone=COALESCE(phone,$2), name=COALESCE(name,$3)
+         WHERE id=$4`,
+        [hash, guard.phone, guard.name, userId]
+      );
+    } else {
+      const newUser = await query(
+        `INSERT INTO users (email, password_hash, role, phone, name, auth_provider, status, email_verified, consent_at)
+         VALUES ($1,$2,'guard',$3,$4,'local','active',true,NOW()) RETURNING id`,
+        [normEmail, hash, guard.phone || null, guard.name]
+      );
+      userId = newUser.rows[0].id;
+    }
+
+    const updGuard = await query(
+      `UPDATE guards SET user_id=$1, email=$2, verification_status='approved', trusted_badge=true, verified_by=$3, verified_at=NOW()
+       WHERE id=$4 RETURNING *`,
+      [userId, normEmail, req.user.userId, guard.id]
+    );
+    await audit(req.user.userId, 'admin', 'approve_guard_issue_credentials', 'guard', guard.id, { email: normEmail });
+
+    // 1. Send credentials to Guard's email
+    const guardHtml = emailLayout({
+      title: 'Your BookMyGuard Guard Account is Ready!',
+      subtitle: `Welcome ${guard.name}! Your profile with ${guard.agency_name || 'your agency'} is verified with a Trusted Guard Badge.`,
+      badge: 'TRUSTED GUARD ✓',
+      badgeBg: '#ECFDF5',
+      badgeColor: '#047857',
+      bodyHtml: `
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:16px;margin-bottom:16px;">
+          <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Portal URL</td><td align="right" style="font-weight:700;">${APP_URL}/guard.html</td></tr>
+          <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Username (Email)</td><td align="right" style="font-weight:800;color:#0D1117;">${normEmail}</td></tr>
+          <tr><td style="padding:5px 0;font-size:13px;color:#6B7280;">Temporary Password</td><td align="right" style="font-family:monospace;font-size:15px;font-weight:800;color:#C2410C;">${plainPassword}</td></tr>
+        </table>
+        <p style="font-size:13px;color:#6B7280;margin:0;">Please log in and change your password using "Forgot password" on the home page for security.</p>`,
+      ctaText: 'Open Guard Portal',
+      ctaUrl: `${APP_URL}/guard.html`
+    });
+    await sendEmail(normEmail, 'Your BookMyGuard Guard Login Credentials', guardHtml);
+
+    // 2. Send confirmation copy to Admin emails
+    const admins = await query(`SELECT email FROM users WHERE role='admin' AND email IS NOT NULL`);
+    const adminEmails = new Set(admins.rows.map(r => r.email));
+    if (req.user.email) adminEmails.add(req.user.email);
+    for (const admEmail of adminEmails) {
+      await sendEmail(admEmail, `Guard Credentials Issued — ${guard.name}`, emailLayout({
+        title: 'Guard Verified & Credentials Dispatched',
+        subtitle: `Credentials for ${guard.name} (${guard.agency_name || 'Agency'}) have been sent to ${normEmail}.`,
+        badge: 'ADMIN COPY',
+        badgeBg: '#EFF6FF',
+        badgeColor: '#1D4ED8',
+        bodyHtml: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:16px;">
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">Guard</td><td align="right" style="font-weight:700;">${guard.name}</td></tr>
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">Username</td><td align="right" style="font-weight:700;">${normEmail}</td></tr>
+          <tr><td style="padding:4px 0;color:#6B7280;font-size:13px;">Temp Password</td><td align="right" style="font-family:monospace;font-weight:700;">${plainPassword}</td></tr>
+        </table>`,
+        ctaText: 'Open Admin Portal',
+        ctaUrl: `${APP_URL}/admin.html`
+      }));
+    }
+
+    res.json({
+      ok: true,
+      guard: updGuard.rows[0],
+      credentials: { email: normEmail, temp_password: plainPassword }
+    });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

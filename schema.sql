@@ -201,3 +201,15 @@ INSERT INTO app_config (key, value) VALUES
   ('matching_timeout_min', '10'::jsonb),
   ('guard_ack_timeout_min', '2'::jsonb)
 ON CONFLICT (key) DO NOTHING;
+
+-- Guards: detailed verification, trusted badge, and admin approval workflow
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS id_proof_type VARCHAR(50);
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS id_proof_number VARCHAR(100);
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS address TEXT;
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS experience_years INTEGER DEFAULT 0;
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS trusted_badge BOOLEAN DEFAULT FALSE;
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS verification_status VARCHAR(20) DEFAULT 'pending';
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS verified_by INTEGER REFERENCES users(id);
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
+ALTER TABLE guards ADD COLUMN IF NOT EXISTS rejection_reason TEXT;

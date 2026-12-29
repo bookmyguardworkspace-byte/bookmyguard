@@ -1211,14 +1211,55 @@
     $('guardsList').innerHTML = list.length ? list.map(g => `
       <div class="item-card">
         <div class="item-top">
-          <b>${g.name}</b>
-          <span class="badge badge-${g.status}">${g.status}</span>
+          <div>
+            <b>${g.name}</b>
+            ${g.trusted_badge ? '<span class="badge badge-verified" style="margin-left:6px">🛡️ Trusted</span>' : ''}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge badge-${g.verification_status === 'approved' ? 'verified' : (g.verification_status === 'rejected' ? 'rejected' : 'pending')}">${g.verification_status || (g.user_email ? 'approved' : 'pending')}</span>
+            <span class="badge badge-${g.status}">${g.status}</span>
+          </div>
         </div>
-        <p class="item-meta">Agency: ${g.agency_name || '—'} · Phone: ${g.phone || '—'}</p>
-        <p class="item-meta">User linked: ${g.user_email || '—'}</p>
+        <p class="item-meta">Agency: ${g.agency_name || '—'} · Email: ${g.email || g.user_email || '—'} · Phone: ${g.phone || '—'}</p>
+        <p class="item-meta">ID Proof: ${g.id_proof_type || '—'} ${g.id_proof_number || ''} · Exp: ${g.experience_years || 0} yrs · Address: ${g.address || '—'}</p>
+        <p class="item-meta">User linked: ${g.user_email || 'Not issued yet'}</p>
+        ${(!g.user_email || g.verification_status === 'pending') ? `
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-sm" onclick="approveGuard(${g.id}, '${(g.email || '').replace(/'/g, '')}')">Approve &amp; Send Credentials</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectGuard(${g.id})">Reject</button>
+          </div>
+        ` : ''}
       </div>
     `).join('') : emptyState('No guards yet', 'Guards added by agencies will appear here.');
   }
+
+  window.approveGuard = async (id, defaultEmail) => {
+    const username_email = prompt('Confirm guard login email (username):', defaultEmail || '');
+    if (!username_email) return;
+    const temp_password = prompt('Optional temporary password (8+ chars, leave blank to auto-generate):', '');
+    if (temp_password === null) return;
+    const res = await fetch(`/api/admin/guards/${id}/approve`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ action: 'approve', username_email, temp_password: temp_password || undefined })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return alert(data.error || 'Failed to approve guard');
+    alert(`Guard approved!\nUsername: ${data.credentials.email}\nTemp Password: ${data.credentials.temp_password}\n\nSent to guard email and admin email.`);
+    loadGuards();
+  };
+
+  window.rejectGuard = async (id) => {
+    const reason = prompt('Reason for rejecting guard details:');
+    if (!reason) return;
+    const res = await fetch(`/api/admin/guards/${id}/approve`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ action: 'reject', reason })
+    });
+    if (!res.ok) return alert('Failed to reject guard');
+    loadGuards();
+  };
 
   // ---------- SETTLEMENTS ----------
   async function loadSettlements() {
